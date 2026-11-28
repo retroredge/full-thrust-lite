@@ -13,5 +13,6 @@
     { "type": "beam", "class": 1, "arcs": ["FP", "F", "FS", "AS", "AP"] },
     { "type": "beam", "class": 1, "arcs": ["FP", "F", "FS", "AS", "AP"] }
   ],
+  "points": { "npv": 79, "cpv": 61 },
   "ssd": { "size": 1, "weaponRows": [1, 2] }
 }
