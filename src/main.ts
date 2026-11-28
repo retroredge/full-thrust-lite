@@ -1,4 +1,5 @@
 import './style.css';
+import { admiralById, type Admiral } from './ai/admiral';
 import { loadCatalogue, type Catalogue } from './data/loader';
 import { announcementFor, battleAreaReport } from './game/announcements';
 import {
@@ -67,6 +68,9 @@ import { bindMapInput } from './ui/mapInput';
 import { showAbout } from './ui/aboutDialog';
 import { showDebugMenu, type DebugSource } from './ui/debugMenu';
 import { showIntro } from './ui/introScreen';
+import { choosePlayers } from './ui/playersDialog';
+import { computerSides } from './ui/playersModel';
+import { sleep } from './ui/fireEffects';
 import { renderOrderPanel } from './ui/orderPanel';
 import { buildToolbar } from './ui/toolbarModel';
 import { buildOrderPanel } from './ui/orderPanelModel';
@@ -80,6 +84,8 @@ const ASSETS_URL = `${BASE_URL}assets/`;
 const MOVE_DURATION_MS = 2400;
 const ZOOM_STEP = 1.35;
 const EXPLOSION_DURATION_MS = 1400;
+/** How long a computer admiral's targeting view waits before firing, and after the dice land, so it can be followed. */
+const COMPUTER_PAUSE_MS = 1000;
 /** Phases in which the side panel shows weapons fire rather than movement orders. */
 const FIRE_PHASES: ReadonlySet<Phase['kind']> = new Set(['firing', 'fireComplete', 'gameOver']);
 /** The selected ship's range circles and arc lines, in every phase. */
@@ -116,6 +122,7 @@ class Game {
   private readonly ssdContainer = getElement('ssd');
   private readonly ssdPanel = getElement('ssd-panel');
   private readonly turnStatus = getElement('turn-status');
+  private readonly scenarioTitle = getElement('scenario-title');
   private readonly executeButton = getElement<HTMLButtonElement>('execute');
   private readonly resignButton = getElement<HTMLButtonElement>('resign');
   private readonly app = getElement('app');
@@ -165,6 +172,8 @@ class Game {
     this.bindMap();
     this.resizeObserver.observe(this.canvas);
     renderCourseClock(this.courseClock);
+    this.scenarioTitle.textContent = state.scenarioName;
+    this.scenarioTitle.title = state.scenarioName;
     void this.enter(state, null);
   }
 
@@ -192,9 +201,12 @@ class Game {
     if (this.selectedShipId !== null && findShip(next, this.selectedShipId) === undefined) {
       this.selectedShipId = null;
     }
+    // A computer admiral plots at once, unseen: only a human's sub-phase selects a ship and refits the map.
     const plotter = plottingPlayer(next);
     const newSubPhase =
-      plotter !== null && (previous === null || plottingPlayer(previous)?.id !== plotter.id || previous.turn !== next.turn);
+      plotter !== null &&
+      plotter.admiral === null &&
+      (previous === null || plottingPlayer(previous)?.id !== plotter.id || previous.turn !== next.turn);
     if (newSubPhase) {
       // Each player starts their sub-phase with one of their own ships
       // selected, so its orders are ready to plot.
@@ -226,7 +238,14 @@ class Game {
     if (next.phase.kind === 'fireComplete' && previous?.phase.kind !== 'fireComplete') {
       this.fitAllShips();
     }
-    const announcement = announcementFor(previous, next);
+    let announcement = announcementFor(previous, next);
+    // A computer admiral's plotting needs no popup; its go in the fire phase
+    // is announced, but with no instructions, since it fires by itself.
+    const computer = this.actingComputer(next);
+    if (announcement !== null && computer !== null) {
+      announcement =
+        next.phase.kind === 'plotting' ? null : { ...announcement, help: `${computer.name} fires; watch the targeting view.` };
+    }
     // At the start of each go in the fire phase, pick a ship that can fire
     // (the one still firing, if any) and show its reach.
     if (next.phase.kind === 'firing' && announcement !== null) {
@@ -273,6 +292,91 @@ class Game {
       this.startMovement(resolution);
     }
     this.renderPanels();
+    void this.runComputer(next);
+  }
+
+  // ----- Computer players -----
+
+  /** The player plotting or firing now, if a computer admiral plays them. */
+  private actingComputer(state: GameState): { id: string; name: string; admiral: Admiral } | null {
+    const phase = state.phase;
+    const player = phase.kind === 'plotting' || phase.kind === 'firing' ? findPlayer(state, phase.playerId) : undefined;
+    if (player === undefined || player.admiral === null) {
+      return null;
+    }
+    return { id: player.id, name: player.name, admiral: admiralById(player.admiral) };
+  }
+
+  /**
+   * Lets a computer admiral take its go, if it's one's go in `expected` and
+   * the game is still there: it plots and locks in its orders at once, or
+   * fires its ships one volley at a time in the targeting view. Each step
+   * goes through `enter`, which calls this again for the next.
+   */
+  private async runComputer(expected: GameState): Promise<void> {
+    if (this.disposed || this.state !== expected || this.animation !== null || this.targeting !== null || isDialogOpen()) {
+      return;
+    }
+    const computer = this.actingComputer(expected);
+    if (computer === null) {
+      return;
+    }
+    if (expected.phase.kind === 'plotting') {
+      // It sees only its own view, like a human player.
+      const orders = computer.admiral.plotOrders(viewFor(expected, computer.id), computer.id);
+      let plotted = expected;
+      for (const [shipId, order] of Object.entries(orders)) {
+        plotted = setOrder(plotted, shipId, order);
+      }
+      await this.enter(lockInOrders(plotted, computer.id), expected);
+      return;
+    }
+    await this.computerFires(computer.id, computer.admiral);
+  }
+
+  /**
+   * A computer admiral's go in the fire phase: its chosen ship opens the
+   * targeting view at its chosen target and fires, then fires at each
+   * further target it picks, then closes the view, which passes play on.
+   * With nothing it wants to fire, it passes (or finishes the ship).
+   */
+  private async computerFires(playerId: string, admiral: Admiral): Promise<void> {
+    const before = this.state;
+    const phase = before.phase;
+    if (phase.kind !== 'firing') {
+      return;
+    }
+    const choice = admiral.chooseVolley(viewFor(before, playerId), playerId);
+    if (choice !== null) {
+      this.select(choice.shooterId, false);
+      this.startTargeting(choice.targetId, true);
+    }
+    const session = this.targeting;
+    if (session === null) {
+      // Nothing to fire (or the view couldn't open): end the go.
+      await this.enter(phase.activeShipId === null ? pass(before, playerId) : finishShip(before, playerId), before);
+      return;
+    }
+    for (;;) {
+      await sleep(COMPUTER_PAUSE_MS);
+      if (this.disposed || this.targeting !== session) {
+        return;
+      }
+      session.controller.fire();
+      while (session.controller.busy && !this.disposed) {
+        await sleep(100);
+      }
+      await sleep(COMPUTER_PAUSE_MS);
+      if (this.disposed || this.targeting !== session) {
+        return;
+      }
+      const next = admiral.chooseVolley(viewFor(session.state, playerId), playerId);
+      if (next === null || next.shooterId !== session.shooterId || !session.controller.switchTo(next.targetId)) {
+        // Closing applies the volleys and passes play on; `enter` then calls `runComputer` again.
+        session.controller.cancel();
+        return;
+      }
+    }
   }
 
   /**
@@ -284,6 +388,10 @@ class Game {
    * Continue there would.
    */
   private async mainAction(): Promise<void> {
+    if (this.actingComputer(this.state) !== null) {
+      // A computer admiral is playing; it moves the game on itself.
+      return;
+    }
     if (this.targeting !== null && this.animation === null && !isDialogOpen()) {
       this.targeting.controller.cancel();
       return;
@@ -411,7 +519,7 @@ class Game {
    * under the firing ship's SSD. The player can step through every ship it
    * could fire at, and fire at several in turn while it has fire controls.
    */
-  private startTargeting(targetId: string): void {
+  private startTargeting(targetId: string, automatic = false): void {
     const shooter = this.firingShip();
     if (shooter === null || this.targeting !== null || isDialogOpen()) {
       return;
@@ -471,6 +579,7 @@ class Game {
           this.renderPanels();
         }
       },
+      automatic,
     });
     const session: TargetingSession = { controller, shooterId: shooter.id, before, state: before, shown: before, fittedId: null };
     this.targeting = session;
@@ -549,11 +658,18 @@ class Game {
       return;
     }
     const previous = this.state;
-    const players = previous.players;
-    const current = plottingPlayer(previous) ?? (phase.kind === 'firing' ? findPlayer(previous, phase.playerId) : undefined);
+    // Only a human side can resign. Against a computer that's always the one human side.
+    const players = previous.players.filter((player) => player.admiral === null);
+    if (players.length === 0) {
+      return;
+    }
+    const current =
+      players.length === 1
+        ? players[0]
+        : (plottingPlayer(previous) ?? (phase.kind === 'firing' ? findPlayer(previous, phase.playerId) : undefined));
     let resigning: string | null = null;
     if (current !== undefined && current !== null) {
-      const others = players.filter((player) => player.id !== current.id).map((player) => player.name);
+      const others = previous.players.filter((player) => player.id !== current.id).map((player) => player.name);
       const confirmed = await confirm({
         title: `Resign, ${current.name}?`,
         message: `${others.join(' and ')} will win the game. This can't be undone.`,
@@ -642,6 +758,8 @@ class Game {
     this.ssdPanel.style.removeProperty('--player-colour');
     delete this.ssdPanel.dataset.player;
     this.turnStatus.replaceChildren();
+    this.scenarioTitle.textContent = '';
+    this.scenarioTitle.title = '';
   }
 
   // ----- Panels -----
@@ -712,6 +830,8 @@ class Game {
       this.executeButton.style.setProperty('--lock-colour', toolbar.main.colour);
     }
     this.resignButton.disabled = toolbar.resignDisabled;
+    // With no human playing there is nobody to resign: Menu leaves instead.
+    this.resignButton.hidden = this.state.players.every((player) => player.admiral !== null);
   }
 
   private plotOrder(shipId: string, order: Order): void {
@@ -768,6 +888,13 @@ class Game {
    */
   private clickShip(shipId: string | null): void {
     const targeting = this.targeting;
+    if (this.actingComputer(this.state) !== null) {
+      // A computer admiral's go: look at ships, but leave its targeting alone.
+      if (targeting === null) {
+        this.select(shipId, false);
+      }
+      return;
+    }
     if (targeting !== null) {
       if (targeting.controller.busy || (shipId !== null && targeting.controller.switchTo(shipId))) {
         return;
@@ -817,7 +944,7 @@ class Game {
     document.addEventListener(
       'keydown',
       (event) => {
-        if (event.key === 'Escape' && this.targeting !== null && !isDialogOpen()) {
+        if (event.key === 'Escape' && this.targeting !== null && !isDialogOpen() && this.actingComputer(this.state) === null) {
           event.preventDefault();
           this.targeting.controller.cancel();
         }
@@ -1077,12 +1204,19 @@ let currentGame: Game | null = null;
  */
 async function showMenuThenPlay(catalogue: Catalogue): Promise<void> {
   drawBackdrop();
-  const entry = await showIntro(getElement('intro'), getElement('app'), catalogue.entries);
+  // Choose a scenario, then who plays each side. Back on the second goes
+  // back to the list, with the same scenario still chosen.
+  let entry = await showIntro(getElement('intro'), getElement('app'), catalogue.entries);
+  let choices = await choosePlayers(entry.title, entry.scenario.players);
+  while (choices === null) {
+    entry = await showIntro(getElement('intro'), getElement('app'), catalogue.entries, entry.number);
+    choices = await choosePlayers(entry.title, entry.scenario.players);
+  }
   // In development, `?seed=N` makes the dice repeatable, for end-to-end tests.
   // Published builds always use Math.random, and leave the seeded source out.
   const rng = import.meta.env.DEV ? devRandom() : Math.random;
   const game: Game = new Game(
-    createGame(entry.scenario, catalogue.designs),
+    createGame(entry.scenario, catalogue.designs, computerSides(entry.scenario.players, choices)),
     () => {
       game.dispose();
       currentGame = null;

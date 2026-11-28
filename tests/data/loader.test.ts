@@ -9,8 +9,10 @@ import {
   parseDesign,
   parseScenario,
   parseScenarioIndex,
+  versioned,
   type Scenario,
 } from '../../src/data/loader';
+import { VERSION } from '../../src/version';
 import { canFire, startFirePhase } from '../../src/game/fire';
 import { createGame, lockInOrders, resolveMovement } from '../../src/game/state';
 import { isCourse } from '../../src/rules/course';
@@ -627,13 +629,28 @@ describe('loadCatalogue', () => {
   /** Serves files from public/data as fetch would, with some documents swapped for others. */
   const serve = (swaps: Record<string, unknown> = {}) =>
     vi.stubGlobal('fetch', async (url: string) => {
-      const path = url.replace(/^\/data\//, '');
+      requested.push(url);
+      const path = url.replace(/^\/data\//, '').replace(/\?.*$/, '');
       const body = path in swaps ? swaps[path] : readJson(path);
       return { ok: true, status: 200, statusText: 'OK', json: async () => body };
     });
 
+  const requested: string[] = [];
+
   afterEach(() => {
     vi.unstubAllGlobals();
+    requested.length = 0;
+  });
+
+  it("puts the game's version on every data file's address, so no old cached copy is used", async () => {
+    serve();
+    await loadCatalogue('/data/');
+    expect(requested.length).toBeGreaterThan(0);
+    for (const url of requested) {
+      expect(url).toMatch(new RegExp(`\\.json\\?v=${VERSION.replace(/\./g, '\\.')}$`));
+    }
+    expect(versioned('/data/a.json')).toBe(`/data/a.json?v=${VERSION}`);
+    expect(versioned('/data/a.json?x=1')).toBe(`/data/a.json?x=1&v=${VERSION}`);
   });
 
   it("loads each player's designs from their fleet's folder", async () => {

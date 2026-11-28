@@ -121,6 +121,20 @@ function catchError(action: () => unknown): unknown {
 }
 
 describe('createGame', () => {
+  it('gives a computer side its admiral and the name it goes by, and leaves the rest human', () => {
+    const state = createGame(
+      makeScenario([{ id: 'R1', x: 0, y: 0, course: 12, velocity: 0 }], [{ id: 'B1', x: 9, y: 0, course: 12, velocity: 0 }]),
+      DESIGNS,
+      {
+        blue: { admiral: 'alpha', name: 'Admiral Alpha' },
+      },
+    );
+    expect(state.players).toEqual([
+      { id: 'red', name: 'Red', colour: '#f00', admiral: null },
+      { id: 'blue', name: 'Admiral Alpha', colour: '#00f', admiral: 'alpha' },
+    ]);
+  });
+
   it('starts turn 1 with the first player plotting, no orders and an empty log', () => {
     const state = standardGame();
     expect(state.scenarioName).toBe('Test scenario');
@@ -133,8 +147,8 @@ describe('createGame', () => {
 
   it('lists the players without their ships', () => {
     expect(standardGame().players).toEqual([
-      { id: 'red', name: 'Red', colour: '#f00' },
-      { id: 'blue', name: 'Blue', colour: '#00f' },
+      { id: 'red', name: 'Red', colour: '#f00', admiral: null },
+      { id: 'blue', name: 'Blue', colour: '#00f', admiral: null },
     ]);
   });
 
@@ -150,12 +164,12 @@ describe('createGame', () => {
 
 describe('plottingPlayer', () => {
   it('is the first player at the start of the game', () => {
-    expect(plottingPlayer(standardGame())).toEqual({ id: 'red', name: 'Red', colour: '#f00' });
+    expect(plottingPlayer(standardGame())).toEqual({ id: 'red', name: 'Red', colour: '#f00', admiral: null });
   });
 
   it('is the next player once the first has locked in', () => {
     const state = lockInOrders(standardGame(), 'red');
-    expect(plottingPlayer(state)).toEqual({ id: 'blue', name: 'Blue', colour: '#00f' });
+    expect(plottingPlayer(state)).toEqual({ id: 'blue', name: 'Blue', colour: '#00f', admiral: null });
   });
 
   it('is null during the moving phase', () => {

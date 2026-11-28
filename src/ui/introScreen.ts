@@ -1,21 +1,27 @@
 import type { CatalogueEntry } from '../data/loader';
+import { VERSION } from '../version';
 import { h } from './dom';
 
 /**
  * Shows the intro screen: the numbered list of scenarios, a box describing
  * the selected scenario (its title, a short paragraph, its forces and each side's points), and a
  * Play button. The first scenario
- * starts selected. Resolves with the chosen scenario once the player presses
+ * starts selected, unless `initialNumber` names another. Resolves with the chosen scenario once the player presses
  * Play (or Enter); the screen is then hidden.
  *
  * @param overlay the element the screen is drawn into
  * @param app the game behind it, made inert while the screen is up
  */
-export function showIntro(overlay: HTMLElement, app: HTMLElement, entries: readonly CatalogueEntry[]): Promise<CatalogueEntry> {
+export function showIntro(
+  overlay: HTMLElement,
+  app: HTMLElement,
+  entries: readonly CatalogueEntry[],
+  initialNumber?: number,
+): Promise<CatalogueEntry> {
   if (entries.length === 0) {
     return Promise.reject(new Error('There are no scenarios to play.'));
   }
-  let selected = entries[0]!;
+  let selected = entries.find((entry) => entry.number === initialNumber) ?? entries[0]!;
 
   const title = h('h3', { class: 'intro-selected-title' });
   const description = h('p', { class: 'intro-text' });
@@ -72,7 +78,13 @@ export function showIntro(overlay: HTMLElement, app: HTMLElement, entries: reado
       h('h4', { class: 'intro-forces-heading' }, 'Points'),
       points,
     ),
-    h('div', { class: 'intro-actions' }, h('button', { type: 'submit', class: 'primary intro-play' }, 'Play')),
+    h(
+      'div',
+      { class: 'intro-actions' },
+      // Which build this is, so a tester can say before starting a game.
+      h('span', { class: 'intro-version' }, VERSION),
+      h('button', { type: 'submit', class: 'primary intro-play' }, 'Play'),
+    ),
   );
 
   overlay.replaceChildren(form);

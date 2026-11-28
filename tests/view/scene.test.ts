@@ -47,8 +47,8 @@ const makeShip = (id: string, playerId: string, overrides: Partial<Ship> = {}): 
 const makeState = (ships: Ship[]): GameState =>
   gameState({
     players: [
-      { id: 'p1', name: 'One', colour: '#e8322b' },
-      { id: 'p2', name: 'Two', colour: '#4cc27a' },
+      { id: 'p1', name: 'One', colour: '#e8322b', admiral: null },
+      { id: 'p2', name: 'Two', colour: '#4cc27a', admiral: null },
     ],
     designs: new Map([
       ['destroyer', design('destroyer', 3, 'ships/DD-green.png')],

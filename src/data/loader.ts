@@ -1,4 +1,5 @@
 import { isCourse } from '../rules/course';
+import { VERSION } from '../version';
 import { forceSummary, pointsSummary } from './forces';
 import type { Points } from '../rules/points';
 import { ARCS, SSD_SIZES, type Arc, type Ship, type ShipDesign, type SsdSize } from '../rules/ship';
@@ -372,8 +373,19 @@ export function buildCatalogue(
   return { entries: [...entries].sort((a, b) => a.number - b.number), designs };
 }
 
+/** A data file's address with the game's version on it, e.g. `frigate.json?v=V0.0.4`. */
+export function versioned(url: string): string {
+  return `${url}${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(VERSION)}`;
+}
+
+/**
+ * Fetches a data file. The game's version goes on the address, e.g.
+ * `frigate.json?v=V0.0.4`, so a new build never gets a copy of the file
+ * cached by the browser or GitHub's servers from an older one. (The script
+ * gets a new name each build; the data files don't.)
+ */
 async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url);
+  const response = await fetch(versioned(url));
   if (!response.ok) {
     throw new Error(`Could not load ${url} (${response.status} ${response.statusText}).`);
   }

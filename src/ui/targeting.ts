@@ -63,6 +63,12 @@ export interface TargetingOptions {
   onClose(): void;
   /** The buttons have changed: a volley has started or finished, so the toolbar can follow. */
   onActionsChanged(): void;
+  /**
+   * Set for a computer admiral's ship: the view shows its targets, volleys
+   * and dice as usual, but has no buttons and its weapons can't be clicked.
+   * The caller drives it with `fire`, `switchTo` and `cancel`.
+   */
+  automatic?: boolean;
 }
 
 /**
@@ -194,6 +200,12 @@ export class Targeting {
 
   /** Shows the first target. Call once the caller is ready for `onTargetShown`. */
   start(): void {
+    if (this.options.automatic === true) {
+      // No instructions or target buttons: the computer picks and fires.
+      this.hint.hidden = true;
+      this.prevButton.hidden = true;
+      this.nextButton.hidden = true;
+    }
     this.showTarget(this.current);
     this.fireButton.focus({ preventScroll: true });
   }
@@ -222,6 +234,11 @@ export class Targeting {
     this.showTarget(index);
     this.fireButton.focus({ preventScroll: true });
     return true;
+  }
+
+  /** Fires the weapons chosen at the target on show, as Fire! does. */
+  fire(): void {
+    void this.fireVolley();
   }
 
   /** Stops targeting (Cancel, Close, Continue, Escape or a click elsewhere), unless the dice are rolling. */
@@ -259,6 +276,13 @@ export class Targeting {
   private setActions(mode: 'aim' | 'busy' | 'result'): void {
     const more = this.targets.length > 0;
     this.cancelButton.textContent = this.firedAny ? 'Close' : 'Cancel';
+    if (this.options.automatic === true) {
+      for (const button of [this.cancelButton, this.fireButton, this.nextTargetButton, this.continueButton]) {
+        button.hidden = true;
+      }
+      this.options.onActionsChanged();
+      return;
+    }
     this.cancelButton.hidden = !(mode === 'aim' || (mode === 'result' && more));
     this.fireButton.hidden = mode !== 'aim';
     this.nextTargetButton.hidden = !(mode === 'result' && more);
@@ -383,6 +407,17 @@ export class Targeting {
     if (icon === null) {
       return;
     }
+    const sync = () => {
+      icon.classList.toggle('ssd-weapon-selected', choice.selected);
+      icon.classList.toggle('ssd-weapon-available', !choice.selected);
+      icon.setAttribute('aria-checked', String(choice.selected));
+      this.updatePool();
+    };
+    if (this.options.automatic === true) {
+      // The computer fires every weapon that bears; nothing to click.
+      sync();
+      return;
+    }
     icon.setAttribute('tabindex', '0');
     icon.setAttribute('role', 'checkbox');
     icon.setAttribute(
@@ -391,12 +426,6 @@ export class Targeting {
         ? `${choice.label}, ${choice.toHit ?? 0}+ to hit`
         : `${choice.label}, ${choice.dice} ${plural(choice.dice, 'die', 'dice')}`,
     );
-    const sync = () => {
-      icon.classList.toggle('ssd-weapon-selected', choice.selected);
-      icon.classList.toggle('ssd-weapon-available', !choice.selected);
-      icon.setAttribute('aria-checked', String(choice.selected));
-      this.updatePool();
-    };
     const toggle = () => {
       if (this.volleyShown) {
         return;

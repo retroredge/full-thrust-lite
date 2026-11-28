@@ -87,6 +87,11 @@ test('the page never scrolls, even when it is taller than the window', async ({ 
   expect(await toolbarAndScroll(page)).toEqual({ toolbarTop: 0, scrollY: 0 });
 });
 
+test('the scenario list shows the version', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.intro-version')).toHaveText(`V${version}`);
+});
+
 test('About shows the version', async ({ page }) => {
   await startScenario(page, 'Introductory Scenario');
   await dismissPopup(page);

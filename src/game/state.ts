@@ -40,6 +40,14 @@ export interface Player {
   id: string;
   name: string;
   colour: string;
+  /** The computer admiral playing this side (see `ai/admiral.ts`), e.g. "alpha", or null for a human. */
+  admiral: string | null;
+}
+
+/** Who plays a side, when it's a computer admiral: its id, and the name the side goes by. */
+export interface SideSetup {
+  admiral: string;
+  name: string;
 }
 
 /** A ship that has left the battle, as it was when it left, and the turn it went. */
@@ -76,11 +84,25 @@ export interface GameState {
   withdrawn: WithdrawnShip[];
 }
 
-export function createGame(scenario: Scenario, designs: ReadonlyMap<string, ShipDesign>): GameState {
+/**
+ * Starts a game of a scenario.
+ *
+ * @param computers the sides played by a computer admiral, by player id. Every other side is human.
+ */
+export function createGame(
+  scenario: Scenario,
+  designs: ReadonlyMap<string, ShipDesign>,
+  computers: Readonly<Record<string, SideSetup>> = {},
+): GameState {
   const ships = createShips(scenario, designs);
   return {
     scenarioName: scenario.name,
-    players: scenario.players.map(({ id, name, colour }: ScenarioPlayer) => ({ id, name, colour })),
+    players: scenario.players.map(({ id, name, colour }: ScenarioPlayer): Player => {
+      const computer = computers[id];
+      return computer === undefined
+        ? { id, name, colour, admiral: null }
+        : { id, name: computer.name, colour, admiral: computer.admiral };
+    }),
     designs,
     ships,
     turn: 1,

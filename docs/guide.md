@@ -11,10 +11,47 @@ how many points each side is worth (see [Ship points](points.md)); choose anothe
 arrow keys, then press **Play** (or Enter). **Menu** in the toolbar leaves
 the game, after asking, and returns to the list.
 
+**Who is playing?** After Play, a popup sets who plays each side: a
+**Human** or a computer admiral. It starts with a human for green and
+**Admiral Alpha** for red; any pairing works, including human against human
+(hot seat) and Alpha against Alpha. **Back** returns to the scenario list.
+A computer side goes by its admiral's name, with its fleet added if both
+sides have the same admiral, e.g. *Admiral Alpha (Green)*.
+
+**Playing a computer admiral.** It plots its orders at once, with no
+popup. On its go in the fire phase its ships fire by themselves, in the
+same targeting view a player uses, with a pause before each volley and
+after the dice, so you can follow them. Meanwhile the main button reads
+e.g. *Admiral Alpha firing…* and is greyed out, and its targeting can't be
+changed. The rest still waits for a press: Movement complete, each go's
+popup, and End turn. In computer against computer that lets you set the
+pace. Resign always resigns the human side, and is hidden when no human is
+playing.
+
+**Admiral Alpha** closes in, then stops and faces the enemy. He judges
+enemy ships by where they will be after their next move, at their present
+course and speed. Each of his ships:
+- **closes in** while its nearest enemy is more than **24 mu** away: it
+  heads for that ship to get within 24 mu as quickly as it can, but never
+  goes faster than its own thrust, so it can always stop in one turn once
+  inside;
+- **stops and turns** once within 24 mu: the order that leaves it slowest,
+  then the one that points it most nearly at the bulk of the enemy (the
+  enemy ships' positions weighted by the hull boxes each has left).
+
+In the fire phase he fires his
+largest ship first at the largest enemy it can hit, by size class (frigate
+to battlecruiser) and then points, with every weapon that bears. Ties go to
+the enemy with the fewest hull boxes left, then the nearest. He never
+passes while a ship can fire.
+
 **Resign** in the toolbar concedes the game and the other side wins. While a
 player is plotting or firing, it's that player who resigns; at other times
-the popup asks which side. It always asks first, with **Cancel** selected.
+the popup asks which side (against a computer, it's always the human side). It always asks first, with **Cancel** selected.
 The victory popup then says who resigned.
+
+The scenario list shows the game's version (e.g. *V0.0.4*) at the bottom
+left, opposite Play.
 
 **Rules** in the toolbar opens the *Full Thrust Light* rules PDF from Ground
 Zero Games in a new tab. **About** shows the game's version (e.g. *V0.0.2*): ask
@@ -295,19 +332,21 @@ state** copies the same JSON.
 
 ## Testing
 
-`npm test` runs the unit tests (Vitest, in Node): the rules, game state and
-the pure `*Model.ts` modules. `npm run test:e2e` runs the end-to-end tests
+`npm test` runs the unit tests (Vitest, in Node): the rules, game state,
+the computer admirals and the pure `*Model.ts` modules. `npm run test:e2e` runs the end-to-end tests
 (Playwright), which play the real game in two browsers: desktop Chromium,
 and a landscape iPad in WebKit, Safari's engine, with touch. They cover:
 - a whole turn of the Introductory Scenario, from plotting to End turn;
 - the toolbar button while targeting: Cancel targeting, greyed out while
   the dice roll, then Continue;
+- the player setup, a human against Admiral Alpha for a turn, and Alpha
+  against Alpha for a turn;
 - on the iPad: every control at least 44 px, the Turn row on one line,
   Fire! and the toolbar on screen while targeting, the page never scrolling
   (even when it is taller than the window, as iPad Safari made it), and the
   version in About.
 
-Run them before every push or publish. They start their own dev server on
+Run them before every publish to GitHub Pages. They start their own dev server on
 port 5174, so they don't clash with `npm run dev`. In development builds the
 page takes `?seed=N` for repeatable dice (`src/game/random.ts`), and
 `window.game.shipScreenPoint(id)` says where a ship is drawn, so the tests
@@ -316,6 +355,26 @@ click or tap the map like a player. A failing test leaves a trace in
 
 Playwright's WebKit is close to iPad Safari but not the same: it doesn't
 have Safari's toolbars. A real iPad is still the final check.
+
+### Computer v computer harness
+
+`npm run sim` plays a scenario computer against computer many times with no
+screen, and prints each game's result and a summary: wins, draws, average
+length, and ships and hull boxes left on each side. It uses the same rules
+and admirals as the game (`playGame` in `tests/sim/playGame.ts`), with
+seeded dice, so the same seed always plays the same game. It has its own
+Vitest config (`vitest.sim.config.ts`), so it isn't part of `npm test` or
+the e2e tests. Set it up with environment variables:
+
+| Variable | What | Default |
+|---|---|---|
+| `SIM_SCENARIO` | The scenario's number or id | 1 |
+| `SIM_GREEN`, `SIM_RED` | Each side's admiral | alpha |
+| `SIM_GAMES` | How many games | 10 |
+| `SIM_SEED` | The first game's seed; each game after adds 1 | 1 |
+| `SIM_TURNS` | A game still going after this turn is a draw | 30 |
+
+For example, `SIM_SCENARIO=3 SIM_GAMES=50 npm run sim`.
 
 ## Deploying
 
@@ -337,6 +396,13 @@ The build works as a GitHub Pages project site
   *GitHub Actions*), or
 - by pushing the contents of `dist/` to a `gh-pages` branch and choosing that
   branch under *Settings → Pages*.
+
+The build's script gets a new file name each time, but the data files in
+`data/` keep theirs, and GitHub Pages lets browsers (and its own servers)
+reuse a copy for up to 10 minutes. So the game asks for each data file with
+its version on the address, e.g. `frigate.json?v=V0.0.4` (`versioned` in
+`src/data/loader.ts`): a new version never gets an old version's data. This
+is another reason to raise the version before every publish.
 
 `dist/` includes an empty `.nojekyll` file so GitHub Pages serves the files
 as they are rather than running them through Jekyll.
@@ -378,6 +444,7 @@ git worktree remove ../ftl-pages
 | `public/assets/` | Ship sprites for the map |
 | `src/rules/` | Game rules with no browser dependencies: courses, orders, movement, the battle area (`battleArea.ts`), beam fire and hull damage |
 | `src/data/` | Loading and validating designs and scenarios |
+| `src/ai/` | Computer admirals, pure like the rules: the `Admiral` interface and registry (`admiral.ts`) and Admiral Alpha (`admiralAlpha.ts`) |
 | `src/game/` | Game state and turn flow (per-player plotting, lock-in, movement, weapons fire in `fire.ts`), what each player may see (`visibility.ts`), phase announcements and the movement log |
 | `src/audio/` | Generated sound effects |
 | `src/view/` | Scene, camera and the camera controller (fitting, gliding and zooming the view), projection, animation, starfield, fire envelopes (weapon reach) and the canvas renderer |
@@ -391,7 +458,7 @@ The game plane is flat 2D, measured in mu. The view goes through a
 `Projection` and a `BoardRenderer` interface (`src/view/`), so an isometric or
 3D renderer can be added without changing the rules or game state.
 
-### Turn flow and a future computer player
+### Turn flow and computer players
 
 `src/game/state.ts` is the authority on whose turn it is: `phase` is either
 `{ kind: 'plotting', playerId }`, `{ kind: 'moving' }` or
@@ -407,10 +474,16 @@ Dice come from a random source passed in, so tests can script every roll.
 
 The interface draws everything from `viewFor(state, viewerId)`
 (`src/game/visibility.ts`), which strips out orders the viewer may not see.
-A computer player will plug in at the same points: given
-`viewFor(state, itsId)`, it chooses orders, applies them with `setOrder` and
-calls `lockInOrders`, so it can neither see nor change the other side's
-orders.
+Computer players plug in at the same points. Each `Player` has an
+`admiral`: null for a human, or an admiral's id. The admirals live in
+`src/ai/`, pure like `src/rules/`. An `Admiral` (`src/ai/admiral.ts`) has
+`plotOrders` and `chooseVolley`, and is only ever given
+`viewFor(state, itsId)`, so it can neither see nor change the other side's
+orders. `runComputer` in `src/main.ts` runs at the end of each `enter`: it
+applies the orders with `setOrder` and `lockInOrders`, or opens the
+targeting view in its automatic mode and fires each volley the admiral
+picks. To add an admiral, write it in `src/ai/` and add it to `ADMIRALS`;
+the player setup lists it from there.
 
 ### Adding ships and scenarios
 

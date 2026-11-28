@@ -11,6 +11,7 @@ build and run it, `docs/guide.md` for how to play and the project layout, and
 npm run dev        # Vite dev server on http://localhost:5173
 npm test           # Vitest, the full suite
 npm run test:e2e   # Playwright: the real game in desktop Chromium and an iPad (WebKit)
+npm run sim        # computer v computer games with no screen, e.g. SIM_SCENARIO=1 SIM_GAMES=10
 npm run typecheck  # tsc --noEmit
 npm run lint       # oxlint (type-aware) and a Prettier check
 npm run format     # Prettier: rewrite files in the house style
@@ -29,6 +30,13 @@ minute, which is why the build doesn't run it. The tests start their own dev
 server on port 5174 and use the development-only hooks: `window.game`
 (including `shipScreenPoint(id)`, to click or tap ships) and `?seed=N` for
 repeatable dice.
+
+`npm run sim` is the computer v computer harness in `tests/sim/`, run by
+its own Vitest config (`vitest.sim.config.ts`), so it is in neither `npm
+test` nor the e2e tests. When the user asks to play a scenario computer
+against computer, e.g. "scenario 1, Alpha against itself, 10 times", run it
+with `SIM_SCENARIO`, `SIM_GREEN`, `SIM_RED`, `SIM_GAMES`, `SIM_SEED` and
+`SIM_TURNS` (see `tests/sim/simulate.sim.ts`) and report the results.
 
 Lint is oxlint, not ESLint: typescript-eslint can't read TypeScript 7, while
 oxlint's type-aware rules (`oxlint-tsgolint`) are built on it. Config is in
@@ -51,10 +59,13 @@ their `fleet`.
 ## Architecture
 
 - `src/rules/` holds the game rules as pure functions with no browser
-  dependencies. Keep it that way: it is what makes a computer player possible
-  later.
+  dependencies. Keep it that way: the computer admirals in `src/ai/` depend on it.
 - `src/game/` holds the immutable `GameState` and turn flow. `src/main.ts`
   (the `Game` class) drives the UI from it.
+- `src/ai/` holds the computer admirals (`Admiral` in `admiral.ts`, listed in
+  `ADMIRALS`), pure like `src/rules/`. An admiral is only ever given
+  `viewFor(state, itsId)`, so it can't see the other side's orders.
+  `runComputer` in `src/main.ts` acts for it.
 - `src/view/` turns state into a `Scene`, which `CanvasRenderer` draws
   through a `Projection`.
 - `src/ui/` holds the panels and dialogs. Logic worth testing goes in a

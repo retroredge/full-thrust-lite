@@ -130,8 +130,22 @@ tr:focus-visible {
   gap: 6px;
 }
 
-.toolbar-spacer {
+/* The scenario's name, centred in the space between the buttons and the turn
+   status. Short of room (an iPad), it wraps onto a second line, then
+   shortens with an ellipsis rather than pushing anything aside. */
+.scenario-title {
   flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .turn-status {
@@ -525,6 +539,28 @@ tr:focus-visible {
   color: #0b0f1a;
 }
 
+/* The player setup: one row per side, its name in the side's colour and a dropdown. */
+.players-rows {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.players-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.players-side {
+  font-weight: 700;
+}
+
+.players-row select {
+  min-width: 170px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-dialog[open] {
     animation: none;
@@ -676,8 +712,16 @@ tr:focus-visible {
 
 .intro-actions {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   margin-top: 20px;
+}
+
+/* The game's version, bottom left, opposite Play. */
+.intro-version {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.04em;
 }
 
 .intro-play {
