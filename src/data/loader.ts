@@ -1,5 +1,6 @@
 import { isCourse } from '../rules/course';
-import { forceSummary } from './forces';
+import { forceSummary, pointsSummary } from './forces';
+import type { Points } from '../rules/points';
 import { ARCS, SSD_SIZES, type Arc, type Ship, type ShipDesign, type SsdSize } from '../rules/ship';
 
 export interface ScenarioShip {
@@ -18,6 +19,8 @@ export interface ScenarioPlayer {
   colour: string;
   /** The fleet this player's ships come from, e.g. "green": each ship's `design` names a class in `designs/<fleet>/`. */
   fleet: string;
+  /** The side's total points: the sum of its ships' design points (a test checks they agree). */
+  points: Points;
   ships: ScenarioShip[];
 }
 
@@ -58,6 +61,12 @@ function isPositiveInteger(value: unknown): value is number {
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
+}
+
+/** Whether a value is a points value: whole, non-negative `npv` and `cpv`. */
+function isPoints(value: unknown): value is Points {
+  const isCount = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 0;
+  return isObject(value) && isCount(value.npv) && isCount(value.cpv);
 }
 
 /** A lowercase word such as "green" or "light-cruiser", safe to use as a file or folder name. */
@@ -140,6 +149,10 @@ export function parseDesign(raw: unknown, source = 'Ship design'): ShipDesign {
     }
   });
 
+  if (!isPoints(raw.points)) {
+    problems.push('"points" must be an object with whole-number "npv" and "cpv".');
+  }
+
   const ssd = raw.ssd;
   if (!isObject(ssd)) {
     problems.push('"ssd" must be an object with a "size" and "weaponRows".');
@@ -210,6 +223,9 @@ export function parseScenario(raw: unknown, designs: ReadonlyMap<string, ShipDes
     const fleet = isSlug(player.fleet) ? player.fleet : null;
     if (fleet === null) {
       problems.push(`${playerLabel} needs a "fleet", a lowercase word such as "red" or "green".`);
+    }
+    if (!isPoints(player.points)) {
+      problems.push(`${playerLabel} needs "points", an object with whole-number "npv" and "cpv".`);
     }
     const ships = Array.isArray(player.ships) ? player.ships : [];
     if (ships.length === 0) {
@@ -292,6 +308,8 @@ export interface CatalogueEntry {
   description: string;
   /** The forces on each side in naval shorthand, e.g. "3 FF vs 2 CL". */
   summary: string;
+  /** Each side's points, one line per side, e.g. "Green 228 NPV (175 CPV)". */
+  points: string[];
   scenario: Scenario;
 }
 
@@ -340,6 +358,7 @@ export function buildCatalogue(
       title: scenario.name,
       description: scenario.description,
       summary: forceSummary(scenario, designs),
+      points: pointsSummary(scenario),
       scenario,
     };
   });

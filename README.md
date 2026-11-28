@@ -28,8 +28,6 @@ How to play, and notes on the code, are in [docs/guide.md](docs/guide.md).
   loaded at run time.
 - **Output:** the build is static files with relative paths, so it can be
   served from any web server, including GitHub Pages. There is no back end.
-- **PDF tools:** Swift scripts for macOS (`tools/extract-art/`) for reading
-  the rules PDF, such as the weapon arcs.
 
 ## Requirements
 

@@ -661,6 +661,19 @@ tr:focus-visible {
   word-spacing: 0.15em;
 }
 
+.intro-summary + .intro-forces-heading {
+  margin-top: 12px;
+}
+
+.intro-points {
+  font-size: 15px;
+}
+
+/* One side per line. */
+.intro-points-side {
+  display: block;
+}
+
 .intro-actions {
   display: flex;
   justify-content: flex-end;

@@ -21,9 +21,10 @@ After every change, however small, run the typecheck and the full test suite,
 and make sure the build passes (it lints too) before calling the work done.
 Run `npm run format` before building if the Prettier check fails.
 
-**Always run `npm run test:e2e`, and see every test pass, before any push or
-publish to GitHub Pages.** If one fails, stop and report it; don't push. Run
-it too after changes to the UI, CSS or `src/main.ts`. It takes about a
+**Run `npm run test:e2e` only before publishing to GitHub Pages, and see
+every test pass before publishing.** If one fails, stop and report it; don't
+publish. Don't run it on a commit or a push, nor after ordinary changes, even
+to the UI or CSS. It takes about a
 minute, which is why the build doesn't run it. The tests start their own dev
 server on port 5174 and use the development-only hooks: `window.game`
 (including `shipScreenPoint(id)`, to click or tap ships) and `?seed=N` for

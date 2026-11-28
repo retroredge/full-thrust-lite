@@ -35,6 +35,7 @@ const validDesign = (): Doc => ({
     { type: 'beam', class: 2, arcs: ['FP', 'F', 'FS'] },
     { type: 'pulseTorpedo', arcs: ['F'] },
   ],
+  points: { npv: 60, cpv: 45 },
   ssd: { size: 1, weaponRows: [2] },
 });
 
@@ -53,6 +54,7 @@ const validScenario = (): Doc => ({
       name: 'Red',
       colour: '#ff0000',
       fleet: 'red',
+      points: { npv: 60, cpv: 45 },
       ships: [{ id: 'R1', design: 'frigate', name: 'Ruby', x: 5, y: 5, course: 3, velocity: 4 }],
     },
     {
@@ -60,6 +62,7 @@ const validScenario = (): Doc => ({
       name: 'Blue',
       colour: '#0000ff',
       fleet: 'red',
+      points: { npv: 60, cpv: 45 },
       ships: [{ id: 'B1', design: 'frigate', name: 'Sapphire', x: 35, y: 25, course: 9, velocity: 0 }],
     },
   ],
@@ -133,6 +136,9 @@ describe('parseDesign', () => {
     ['a weapon with no arcs', (doc) => (doc.weapons[0].arcs = []), /Weapon 1 needs "arcs"/],
     ['a weapon with an unknown arc', (doc) => (doc.weapons[0].arcs = ['F', 'X']), /Weapon 1 needs "arcs"/],
     ['a weapon with the aft arc', (doc) => (doc.weapons[1].arcs = ['F', 'A']), /Weapon 2 .*aft \(A\) arc/],
+    ['missing points', (doc) => delete doc.points, /"points"/],
+    ['fractional points', (doc) => (doc.points.npv = 60.5), /"points"/],
+    ['negative points', (doc) => (doc.points.cpv = -1), /"points"/],
     ['a missing ssd', (doc) => delete doc.ssd, /"ssd" must be an object/],
     ['an ssd size of 6', (doc) => (doc.ssd.size = 6), /"ssd\.size" must be a whole number from 1 to 5/],
     ['an ssd size given as text', (doc) => (doc.ssd.size = 'large'), /"ssd\.size" must be a whole number from 1 to 5/],
@@ -213,6 +219,8 @@ describe('parseScenario', () => {
     ['a player with no name', (doc) => delete doc.players[0].name, /Player 1 needs a "name"/],
     ['a player with no colour', (doc) => delete doc.players[1].colour, /Player 2 needs a "colour"/],
     ['a player with no fleet', (doc) => delete doc.players[0].fleet, /Player 1 needs a "fleet"/],
+    ['a player with no points', (doc) => delete doc.players[1].points, /Player 2 needs "points"/],
+    ['a player with no CPV', (doc) => delete doc.players[0].points.cpv, /Player 1 needs "points"/],
     ['a fleet that is not a word', (doc) => (doc.players[1].fleet = 'Green Fleet'), /Player 2 needs a "fleet"/],
     ['a player with no ships', (doc) => (doc.players[1].ships = []), /Player 2 needs at least one ship/],
     ['a ship with no id', (doc) => delete doc.players[0].ships[0].id, /Player 1 ship 1 needs an "id"/],
@@ -453,6 +461,7 @@ describe('buildCatalogue', () => {
     const catalogue = buildCatalogue({ scenarios: ['one'] }, new Map([['one', scenarioDoc('one', 1, 'One')]]), designs());
     const [entry] = catalogue.entries;
     expect(entry!.summary).toBe('FF vs FF');
+    expect(entry!.points).toEqual(['Red 60 NPV (45 CPV)', 'Red 60 NPV (45 CPV)']);
     expect(entry!.description).toBe('A short skirmish.');
     expect(entry!.scenario.id).toBe('one');
     expect(catalogue.designs.get('red/frigate')).toBeDefined();

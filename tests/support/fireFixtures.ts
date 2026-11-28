@@ -16,6 +16,7 @@ export const design = (id: string, weapons: WeaponDesign[], fireControls: number
   hullRows,
   fireControls,
   weapons,
+  points: { npv: 0, cpv: 0 },
   ssd: { size: 1, weaponRows: weapons.map(() => 1) },
 });
 

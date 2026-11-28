@@ -16,6 +16,7 @@ const design = parseDesign(
     hullRows: [2, 2],
     fireControls: 1,
     weapons: [],
+    points: { npv: 0, cpv: 0 },
     ssd: { size: 1, weaponRows: [] },
   },
   'red/frigate',
@@ -40,8 +41,8 @@ const scenario = parseScenario(
     name: 'Introductory Scenario',
     description: 'A test.',
     players: [
-      { id: 'p1', name: 'Player One', colour: '#4cc27a', fleet: 'red', ships: [ship('FF1', 0, 12)] },
-      { id: 'p2', name: 'Player Two', colour: '#e8322b', fleet: 'red', ships: [ship('FF2', 10, 6)] },
+      { id: 'p1', name: 'Player One', colour: '#4cc27a', fleet: 'red', points: { npv: 0, cpv: 0 }, ships: [ship('FF1', 0, 12)] },
+      { id: 'p2', name: 'Player Two', colour: '#e8322b', fleet: 'red', points: { npv: 0, cpv: 0 }, ships: [ship('FF2', 10, 6)] },
     ],
   },
   designs,
