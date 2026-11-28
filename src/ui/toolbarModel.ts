@@ -41,7 +41,8 @@ export interface Toolbar {
  * button, which locks in orders, starts the fire phase, passes or finishes a
  * ship, or ends the turn, depending on the phase. While the targeting view is
  * open the main button closes it, so it is never greyed out with nothing to
- * say why: Cancel targeting before a volley, Continue after one.
+ * say why: Cancel targeting before a volley, Continue after one. While a
+ * computer admiral plots or fires, the button is greyed out and says so.
  */
 export function buildToolbar(state: GameState, context: ToolbarContext): Toolbar {
   const phase = state.phase;
@@ -101,6 +102,22 @@ export function buildToolbar(state: GameState, context: ToolbarContext): Toolbar
       break;
     default:
       return assertNever(phase);
+  }
+
+  // A computer admiral plotting or firing: nothing to press until it has done.
+  const acting = phase.kind === 'plotting' || phase.kind === 'firing' ? findPlayer(state, phase.playerId) : undefined;
+  if (acting !== undefined && acting.admiral !== null) {
+    return {
+      turn: `Turn ${state.turn}`,
+      activity,
+      main: {
+        label: `${acting.name} ${phase.kind === 'plotting' ? 'plotting' : 'firing'}…`,
+        title: `${acting.name} is playing; wait for them to finish`,
+        colour: acting.colour,
+        disabled: true,
+      },
+      resignDisabled: true,
+    };
   }
 
   const targeting = context.targeting;

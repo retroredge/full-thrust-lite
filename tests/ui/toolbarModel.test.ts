@@ -7,6 +7,29 @@ const IDLE: ToolbarContext = { animating: false, replayTurn: null, targeting: nu
 const at = (phase: Phase, turn = 3) => gameState({ phase, turn });
 
 describe('buildToolbar', () => {
+  it('greys out the main button and Resign while a computer admiral plots or fires', () => {
+    const computer = (phase: Phase) =>
+      gameState({
+        phase,
+        turn: 3,
+        players: [
+          { id: 'p1', name: 'Player One', colour: '#4cc27a', admiral: null },
+          { id: 'p2', name: 'Admiral Alpha', colour: '#e8322b', admiral: 'alpha' },
+        ],
+      });
+    const plotting = buildToolbar(computer({ kind: 'plotting', playerId: 'p2' }), IDLE);
+    expect(plotting.main).toMatchObject({ label: 'Admiral Alpha plotting…', disabled: true, colour: '#e8322b' });
+    expect(plotting.resignDisabled).toBe(true);
+    const firing = buildToolbar(computer({ kind: 'firing', playerId: 'p2', activeShipId: null }), {
+      ...IDLE,
+      targeting: { shooterId: 'CL1', fired: true, busy: false },
+    });
+    expect(firing.main).toMatchObject({ label: 'Admiral Alpha firing…', disabled: true });
+    expect(firing.activity).toBe('Weapons fire · Admiral Alpha');
+    // The human's go is as before.
+    expect(buildToolbar(computer({ kind: 'plotting', playerId: 'p1' }), IDLE).main.disabled).toBe(false);
+  });
+
   it('locks in the plotting player’s orders, in their colour', () => {
     const toolbar = buildToolbar(at({ kind: 'plotting', playerId: 'p2' }), IDLE);
     expect(toolbar).toEqual({

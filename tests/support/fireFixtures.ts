@@ -41,8 +41,8 @@ export const DESIGNS: ReadonlyMap<string, ShipDesign> = new Map([
 ]);
 
 export const PLAYERS: Player[] = [
-  { id: 'red', name: 'Red', colour: '#f00' },
-  { id: 'blue', name: 'Blue', colour: '#00f' },
+  { id: 'red', name: 'Red', colour: '#f00', admiral: null },
+  { id: 'blue', name: 'Blue', colour: '#00f', admiral: null },
 ];
 
 export const ship = (

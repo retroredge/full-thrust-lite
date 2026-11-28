@@ -31,11 +31,30 @@ export async function seen(page: Page): Promise<Seen> {
   });
 }
 
-/** Opens the game with repeatable dice, picks a scenario by title and presses Play. */
-export async function startScenario(page: Page, title: string, seed = 1): Promise<void> {
+/** Who plays each side in the player setup: "human" or an admiral's id, e.g. "alpha". */
+export interface Sides {
+  green: string;
+  red: string;
+}
+
+/**
+ * Opens the game with repeatable dice, picks a scenario by title, presses
+ * Play, sets who plays each side (both human unless told otherwise) and
+ * presses Start.
+ */
+export async function startScenario(
+  page: Page,
+  title: string,
+  seed = 1,
+  sides: Sides = { green: 'human', red: 'human' },
+): Promise<void> {
   await page.goto(`/?seed=${seed}`);
   await page.locator('.intro-option', { hasText: title }).click();
   await page.locator('.intro-play').click();
+  // Player One is green and Player Two red in every scenario.
+  await page.locator('#side-p1').selectOption(sides.green);
+  await page.locator('#side-p2').selectOption(sides.red);
+  await page.locator('.players-dialog button[value="start"]').click();
   await page.waitForFunction(() => 'game' in window);
 }
 

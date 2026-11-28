@@ -1,4 +1,5 @@
 import type { ShipDesign } from '../rules/ship';
+import { capitalise } from '../text';
 import { designKey, type Scenario } from './loader';
 
 /**
@@ -34,7 +35,6 @@ export function forceSummary(scenario: Scenario, designs: ReadonlyMap<string, Sh
  */
 export function pointsSummary(scenario: Scenario): string[] {
   return scenario.players.map((player) => {
-    const fleet = player.fleet.charAt(0).toUpperCase() + player.fleet.slice(1);
-    return `${fleet} ${player.points.npv} NPV (${player.points.cpv} CPV)`;
+    return `${capitalise(player.fleet)} ${player.points.npv} NPV (${player.points.cpv} CPV)`;
   });
 }

@@ -16,3 +16,8 @@ export function listOf(items: readonly string[]): string {
 export function plural(count: number, one: string, many = `${one}s`): string {
   return count === 1 ? one : many;
 }
+
+/** The text with its first letter in capitals, e.g. "green" to "Green". */
+export function capitalise(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

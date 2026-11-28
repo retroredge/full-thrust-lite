@@ -31,6 +31,19 @@ see *Winning* in `docs/guide.md`). Still open:
    144 mu never end the game. Idea: a draw once neither side has a ship
    that can fire (a working weapon and fire control).
 
+## Computer players
+
+Admiral Alpha was built on 2026-11-28 (see *Playing a computer admiral* in
+`docs/guide.md`). Still open:
+
+1. **More admirals.** Alpha is the first of several; each new one goes in
+   `src/ai/` and the `ADMIRALS` list. Ideas: one that closes to its best
+   range, one that concentrates fire on the most damaged ship, one that uses
+   its fastest ships to get round the enemy's flanks.
+2. **Alpha doesn't chase.** He closes to 24 mu of the nearest enemy, then
+   stops. A fast enemy that keeps backing off is followed only while it is
+   more than 24 mu away, so he never runs it down.
+
 ## Small issues
 
 Found in a play-through of scenario 1 on 2026-11-17.
@@ -69,8 +82,3 @@ Found in a play-through of scenario 1 on 2026-11-17.
     surviving on each side), no way to stay and look at the final board, and
     the map behind it is empty because the camera doesn't frame the
     survivors (`fitAllShips()` in `src/main.ts` may be all that needs).
-13. **No version on the scenario list.** The popup for choosing a scenario
-    (`src/ui/introScreen.ts`) should show the version (e.g. *V0.0.3*, from
-    `VERSION` in `src/version.ts`), so a tester can see which build they
-    have before starting a game. Today it is only in About, which the
-    scenario list covers.

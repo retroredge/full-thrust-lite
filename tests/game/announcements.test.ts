@@ -8,8 +8,8 @@ import { gameState } from '../support/gameState';
 const makeState = (turn: number, phase: Phase, orders: Record<string, Order> = {}): GameState =>
   gameState({
     players: [
-      { id: 'p1', name: 'Imperial Navy', colour: '#e8322b' },
-      { id: 'p2', name: 'Rebel Fleet', colour: '#4cc27a' },
+      { id: 'p1', name: 'Imperial Navy', colour: '#e8322b', admiral: null },
+      { id: 'p2', name: 'Rebel Fleet', colour: '#4cc27a', admiral: null },
     ],
     turn,
     phase,

@@ -9,8 +9,8 @@ export function gameState(overrides: Partial<GameState> = {}): GameState {
   return {
     scenarioName: 'Test',
     players: [
-      { id: 'p1', name: 'Player One', colour: '#4cc27a' },
-      { id: 'p2', name: 'Player Two', colour: '#e8322b' },
+      { id: 'p1', name: 'Player One', colour: '#4cc27a', admiral: null },
+      { id: 'p2', name: 'Player Two', colour: '#e8322b', admiral: null },
     ],
     designs: new Map(),
     ships: [],
