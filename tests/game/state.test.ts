@@ -35,6 +35,7 @@ const makeDesign = (id: string, thrusts: number[]): ShipDesign =>
     hullRows: [2, 2],
     fireControls: 0,
     weapons: [],
+    points: { npv: 0, cpv: 0 },
     ssd: { size: 1, weaponRows: [] },
   });
 
@@ -64,8 +65,8 @@ const makeScenario = (red: ShipSpec[], blue: ShipSpec[]): Scenario => {
       name: 'Test scenario',
       description: 'A test.',
       players: [
-        { id: 'red', name: 'Red', colour: '#f00', fleet: 'red', ships: red.map(toEntry) },
-        { id: 'blue', name: 'Blue', colour: '#00f', fleet: 'red', ships: blue.map(toEntry) },
+        { id: 'red', name: 'Red', colour: '#f00', fleet: 'red', points: { npv: 0, cpv: 0 }, ships: red.map(toEntry) },
+        { id: 'blue', name: 'Blue', colour: '#00f', fleet: 'red', points: { npv: 0, cpv: 0 }, ships: blue.map(toEntry) },
       ],
     },
     DESIGNS,

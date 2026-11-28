@@ -6,7 +6,8 @@ build and run the game.
 ## How to play
 
 The game opens on the scenario list. The first scenario is selected, and the
-box below the list shows its title, a short description and its forces; choose another with a click or the
+box below the list shows its title, a short description, its forces and
+how many points each side is worth (see [Ship points](points.md)); choose another with a click or the
 arrow keys, then press **Play** (or Enter). **Menu** in the toolbar leaves
 the game, after asking, and returns to the list.
 
@@ -385,7 +386,6 @@ git worktree remove ../ftl-pages
 | `src/main.ts` | The `Game` class, which runs turns and ties the rules, view and panels together |
 | `tests/` | Vitest suites, mirroring `src/`; `tests/support/` has shared fixtures, including a `gameState()` builder |
 | `e2e/` | Playwright end-to-end tests (see *Testing*), with `helpers.ts` for playing like a player |
-| `tools/` | Scripts for reading the rules PDF, such as the weapon arcs |
 
 The game plane is flat 2D, measured in mu. The view goes through a
 `Projection` and a `BoardRenderer` interface (`src/view/`), so an isometric or
@@ -432,9 +432,18 @@ the weapons, then the hull boxes, with the drives in the tail. The tests in
 `tests/ui/ssdModel.test.ts` check that every shipped design fits inside the
 outline with nothing overlapping.
 
+Each design also has `points`, its value under both points systems, e.g.
+`"points": { "npv": 79, "cpv": 61 }`, worked out from its systems by
+`designPoints` in `src/rules/points.ts` (see [Ship points](points.md)).
+
 In a scenario in `public/data/scenarios/`, each player names their `fleet`
 (e.g. `"fleet": "green"`), and each ship's `design` names a class in that
-fleet (e.g. `"design": "frigate"`).
+fleet (e.g. `"design": "frigate"`). Each player's `points` is the total of
+their ships' points; the Points line on the scenario list shows it.
+
+When you add or change a design or a scenario, update its `points`:
+`tests/rules/points.test.ts` fails, giving the right numbers, until they
+match.
 
 A scenario has a `number` (its place in the list), a `name` (the title shown
 in the list) and a `description` (a short paragraph shown when it is

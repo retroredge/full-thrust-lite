@@ -9,6 +9,7 @@
       "name": "Player One",
       "colour": "#4cc27a",
       "fleet": "green",
+      "points": { "npv": 228, "cpv": 175 },
       "ships": [
         { "id": "FF1", "design": "frigate", "name": "Kestrel", "x": -16, "y": -10, "course": 3, "velocity": 6 },
         { "id": "DD1", "design": "destroyer", "name": "Arrow", "x": -16, "y": -0, "course": 3, "velocity": 6 },
@@ -20,6 +21,7 @@
       "name": "Player Two",
       "colour": "#e8322b",
       "fleet": "red",
+      "points": { "npv": 210, "cpv": 168 },
       "ships": [
         { "id": "CL1", "design": "light-cruiser", "name": "Dauntless", "x": 16, "y": -6, "course": 9, "velocity": 6 },
         { "id": "CL2", "design": "light-cruiser", "name": "Valiant", "x": 16, "y": 6, "course": 9, "velocity": 6 }

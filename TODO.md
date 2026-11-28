@@ -69,3 +69,8 @@ Found in a play-through of scenario 1 on 2026-11-17.
     surviving on each side), no way to stay and look at the final board, and
     the map behind it is empty because the camera doesn't frame the
     survivors (`fitAllShips()` in `src/main.ts` may be all that needs).
+13. **No version on the scenario list.** The popup for choosing a scenario
+    (`src/ui/introScreen.ts`) should show the version (e.g. *V0.0.3*, from
+    `VERSION` in `src/version.ts`), so a tester can see which build they
+    have before starting a game. Today it is only in About, which the
+    scenario list covers.

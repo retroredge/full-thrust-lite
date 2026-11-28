@@ -26,3 +26,15 @@ export function forceSummary(scenario: Scenario, designs: ReadonlyMap<string, Sh
     })
     .join(' vs ');
 }
+
+/**
+ * Each side's points under both points systems, one line per side named by
+ * fleet, e.g. ["Green 228 NPV (175 CPV)", "Red 210 NPV (168 CPV)"]. It reads
+ * the `points` each scenario player is given.
+ */
+export function pointsSummary(scenario: Scenario): string[] {
+  return scenario.players.map((player) => {
+    const fleet = player.fleet.charAt(0).toUpperCase() + player.fleet.slice(1);
+    return `${fleet} ${player.points.npv} NPV (${player.points.cpv} CPV)`;
+  });
+}

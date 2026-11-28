@@ -25,6 +25,7 @@ const design = (id: string, length: number, sprite: string): ShipDesign => ({
   hullRows: [2],
   fireControls: 0,
   weapons: [],
+  points: { npv: 0, cpv: 0 },
   ssd: { size: 1, weaponRows: [] },
 });
 

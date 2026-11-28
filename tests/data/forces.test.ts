@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forceSummary } from '../../src/data/forces';
+import { forceSummary, pointsSummary } from '../../src/data/forces';
 import { designKey, type Scenario, type ScenarioShip } from '../../src/data/loader';
 import type { ShipDesign } from '../../src/rules/ship';
 
@@ -31,6 +31,7 @@ const scenario = (...sides: ScenarioShip[][]): Scenario => ({
     name: `Player ${index + 1}`,
     colour: '#fff',
     fleet: 'red',
+    points: { npv: 0, cpv: 0 },
     ships: list,
   })),
 });
@@ -56,5 +57,14 @@ describe('forceSummary', () => {
     expect(forceSummary(scenario(ships('frigate'), ships('destroyer'), ships('frigate', 'frigate')), DESIGNS)).toBe(
       'FF vs DD vs 2 FF',
     );
+  });
+});
+
+describe('pointsSummary', () => {
+  it("gives each side's points, named by fleet", () => {
+    const fleets = scenario(ships('frigate'), ships('frigate'));
+    fleets.players[0] = { ...fleets.players[0]!, fleet: 'green', points: { npv: 228, cpv: 175 } };
+    fleets.players[1] = { ...fleets.players[1]!, points: { npv: 210, cpv: 168 } };
+    expect(pointsSummary(fleets)).toEqual(['Green 228 NPV (175 CPV)', 'Red 210 NPV (168 CPV)']);
   });
 });

@@ -1,4 +1,5 @@
 import type { Vec2 } from './course';
+import type { Points } from './points';
 
 export type Arc = 'F' | 'FS' | 'AS' | 'A' | 'AP' | 'FP';
 export const ARCS: readonly Arc[] = ['F', 'FS', 'AS', 'A', 'AP', 'FP'];
@@ -60,6 +61,8 @@ export interface ShipDesign {
   hullRows: number[];
   fireControls: number;
   weapons: WeaponDesign[];
+  /** The ship's points value, as worked out by `designPoints` in `points.ts` (a test checks they agree). */
+  points: Points;
   ssd: SsdDesign;
 }
 

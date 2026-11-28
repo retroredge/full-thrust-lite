@@ -3,7 +3,7 @@ import { h } from './dom';
 
 /**
  * Shows the intro screen: the numbered list of scenarios, a box describing
- * the selected scenario (its title, a short paragraph and its forces), and a
+ * the selected scenario (its title, a short paragraph, its forces and each side's points), and a
  * Play button. The first scenario
  * starts selected. Resolves with the chosen scenario once the player presses
  * Play (or Enter); the screen is then hidden.
@@ -20,11 +20,13 @@ export function showIntro(overlay: HTMLElement, app: HTMLElement, entries: reado
   const title = h('h3', { class: 'intro-selected-title' });
   const description = h('p', { class: 'intro-text' });
   const summary = h('p', { class: 'intro-summary' });
+  const points = h('p', { class: 'intro-summary intro-points' });
   const list = h('div', { class: 'intro-list', role: 'radiogroup', 'aria-labelledby': 'intro-choose' });
   const showSelected = () => {
     title.textContent = selected.title;
     description.textContent = selected.description;
     summary.textContent = selected.summary;
+    points.replaceChildren(...selected.points.map((line) => h('span', { class: 'intro-points-side' }, line)));
   };
 
   for (const entry of entries) {
@@ -67,6 +69,8 @@ export function showIntro(overlay: HTMLElement, app: HTMLElement, entries: reado
       description,
       h('h4', { class: 'intro-forces-heading' }, 'Forces'),
       summary,
+      h('h4', { class: 'intro-forces-heading' }, 'Points'),
+      points,
     ),
     h('div', { class: 'intro-actions' }, h('button', { type: 'submit', class: 'primary intro-play' }, 'Play')),
   );
