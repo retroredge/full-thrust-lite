@@ -17,6 +17,7 @@ describe('the player setup', () => {
     expect(sideOptions()).toEqual([
       { value: HUMAN, label: 'Human' },
       { value: 'alpha', label: 'Admiral Alpha' },
+      { value: 'beta', label: 'Admiral Beta' },
     ]);
   });
 
