@@ -45,6 +45,40 @@ to battlecruiser) and then points, with every weapon that bears. Ties go to
 the enemy with the fewest hull boxes left, then the nearest. He never
 passes while a ship can fire.
 
+**Admiral Beta** flanks. He gives each ship a role:
+- **Flankers:** each of his frigates and destroyers that is faster (by full
+  thrust) than the fastest of the enemy's cruisers and battlecruisers. They
+  sweep round behind the enemy's largest big ship and hunt it until it's
+  destroyed, then the next. Each turn a flanker first keeps out of every
+  enemy big ship's forward arcs (the front 180°, out to 36 mu), then heads
+  for a point off its target's quarter, clear of those arcs, and once
+  behind it, for a point 8 mu astern. Flankers may go up to twice their
+  thrust while getting into position, since they needn't stop dead. They shoot their target first.
+  They stop keeping out of the arcs and go straight in for the point astern
+  once Beta's main force is gone, or once their target is down to half its
+  hull boxes or fewer.
+- **The main force:** his cruisers and battlecruisers close on the enemy's **biggest
+  threat**, the ship with the most working weapons (by their points cost),
+  counting a ship with no working fire control as no threat at all. Once
+  within 12 mu of it they stop and turn to face it, never going faster than
+  their thrust on the way in, as Alpha does. They shoot at the biggest
+  threat first, then the ship with the fewest hull boxes left, then the
+  nearest.
+
+- **The screen:** his slower destroyers keep station 12 mu ahead of the
+  main force, between it and the biggest threat, 6 mu apart, facing the
+  threat.
+- **The flank guard:** his slower frigates keep station 10 mu off the main
+  force's side, on the side the enemy's frigates and destroyers are on (the
+  side they would flank round), facing the nearest of them. With no enemy
+  small ships, they take a side each. They shoot enemy frigates and
+  destroyers first.
+
+The screen and guard never go faster than their thrust, so they can stop
+with the main force. If Beta has no cruiser or battlecruiser left, his small
+ships fight as the main force; and if the enemy has no big ships left,
+nobody flanks.
+
 **Resign** in the toolbar concedes the game and the other side wins. While a
 player is plotting or firing, it's that player who resigns; at other times
 the popup asks which side (against a computer, it's always the human side). It always asks first, with **Cancel** selected.
@@ -444,7 +478,7 @@ git worktree remove ../ftl-pages
 | `public/assets/` | Ship sprites for the map |
 | `src/rules/` | Game rules with no browser dependencies: courses, orders, movement, the battle area (`battleArea.ts`), beam fire and hull damage |
 | `src/data/` | Loading and validating designs and scenarios |
-| `src/ai/` | Computer admirals, pure like the rules: the `Admiral` interface and registry (`admiral.ts`) and Admiral Alpha (`admiralAlpha.ts`) |
+| `src/ai/` | Computer admirals, pure like the rules: the `Admiral` interface and registry (`admiral.ts`), shared tactics (`tactics.ts`), Admiral Alpha (`admiralAlpha.ts`) and Admiral Beta (`admiralBeta.ts`) |
 | `src/game/` | Game state and turn flow (per-player plotting, lock-in, movement, weapons fire in `fire.ts`), what each player may see (`visibility.ts`), phase announcements and the movement log |
 | `src/audio/` | Generated sound effects |
 | `src/view/` | Scene, camera and the camera controller (fitting, gliding and zooming the view), projection, animation, starfield, fire envelopes (weapon reach) and the canvas renderer |
@@ -476,7 +510,11 @@ The interface draws everything from `viewFor(state, viewerId)`
 (`src/game/visibility.ts`), which strips out orders the viewer may not see.
 Computer players plug in at the same points. Each `Player` has an
 `admiral`: null for a human, or an admiral's id. The admirals live in
-`src/ai/`, pure like `src/rules/`. An `Admiral` (`src/ai/admiral.ts`) has
+`src/ai/`, pure like `src/rules/`, and share their building blocks in
+`src/ai/tactics.ts`: where the enemy will be next turn, each enemy's
+`firepower`, the search through every legal order for the best one
+(`bestOrder`), Alpha's close-then-hold rule (`closeThenHold`) and choosing a
+volley (`chooseVolleyBy`). An `Admiral` (`src/ai/admiral.ts`) has
 `plotOrders` and `chooseVolley`, and is only ever given
 `viewFor(state, itsId)`, so it can neither see nor change the other side's
 orders. `runComputer` in `src/main.ts` runs at the end of each `enter`: it

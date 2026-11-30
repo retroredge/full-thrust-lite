@@ -33,16 +33,22 @@ see *Winning* in `docs/guide.md`). Still open:
 
 ## Computer players
 
-Admiral Alpha was built on 2026-11-28 (see *Playing a computer admiral* in
+Admiral Alpha was built on 2026-11-28 and Admiral Beta, who flanks with his
+fast small ships, on 2026-11-30 (see *Playing a computer admiral* in
 `docs/guide.md`). Still open:
 
-1. **More admirals.** Alpha is the first of several; each new one goes in
-   `src/ai/` and the `ADMIRALS` list. Ideas: one that closes to its best
-   range, one that concentrates fire on the most damaged ship, one that uses
-   its fastest ships to get round the enemy's flanks.
+1. **More admirals.** Each new one goes in `src/ai/` and the `ADMIRALS`
+   list, built from `src/ai/tactics.ts`. Ideas: one that closes to its best
+   range, one that concentrates fire on the most damaged ship.
 2. **Alpha doesn't chase.** He closes to 24 mu of the nearest enemy, then
    stops. A fast enemy that keeps backing off is followed only while it is
    more than 24 mu away, so he never runs it down.
+3. **Beta's flankers are slow to get round.** Going round the forward arcs
+   of a line of big ships takes them many turns, so his main force often
+   fights the whole enemy fleet alone first. (Since 2026-11-30 they commit
+   to the attack once the main force is gone or their target is down to
+   half its hull, which stopped most games ending at the turn limit.) Idea:
+   plan a route over several turns rather than one move at a time.
 
 ## Small issues
 
