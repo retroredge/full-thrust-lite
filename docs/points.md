@@ -105,12 +105,12 @@ the battlecruiser, which has a second torpedo and a much bigger drive.
 | Scenario | Green (Player One) | Red (Player Two) | NPV | CPV |
 |---|---|---|---|---|
 | Introductory | 2 FF, DD | 2 CL | 228 v 210 | 175 v 168 |
-| They have a Battle Cruiser | 2 DD, CL, CH | 2 FF, BC | 417 v 408 | 337 v 365 |
+| They have a Battle Cruiser | 2 DD, CL, CH | 2 DD, BC | 417 v 436 | 337 v 387 |
 | Big Fleet Battle | 2 FF, 2 DD, 2 CL, CH, BC | the same | 921 v 959 | 765 v 814 |
 
 *They have a Battle Cruiser* shows the difference between the systems: by NPV
-green is 9 points ahead, but CPV, which charges more for red's one big ship,
-puts red 28 ahead.
+red is 19 points ahead, but CPV, which charges more for red's one big ship,
+puts red 50 ahead.
 
 ## Sources
 

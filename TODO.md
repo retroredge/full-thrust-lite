@@ -33,8 +33,9 @@ see *Winning* in `docs/guide.md`). Still open:
 
 ## Computer players
 
-Admiral Alpha was built on 2026-11-28 and Admiral Beta, who flanks with his
-fast small ships, on 2026-11-30 (see *Playing a computer admiral* in
+Admiral Alpha was built on 2026-11-28, Admiral Beta, who flanks with his
+fast small ships, on 2026-11-30, and Admiral Gamma, who weighs the odds of
+every move and shot, also on 2026-11-30 (see *Playing a computer admiral* in
 `docs/guide.md`). Still open:
 
 1. **More admirals.** Each new one goes in `src/ai/` and the `ADMIRALS`
@@ -49,6 +50,13 @@ fast small ships, on 2026-11-30 (see *Playing a computer admiral* in
    to the attack once the main force is gone or their target is down to
    half its hull, which stopped most games ending at the turn limit.) Idea:
    plan a route over several turns rather than one move at a time.
+4. **Gamma's lost games end as draws.** His ships that can no longer fire
+   keep clear of the enemy but stay in the battle, so a side he is losing
+   often survives to the turn limit. Idea: count points destroyed at the
+   turn limit to decide such games.
+5. **Gamma's split fire rarely matters.** Holding weapons back needs a 90%
+   chance of a kill with fewer than all of them, which seldom happens: the
+   sims barely change with it off.
 
 ## Small issues
 

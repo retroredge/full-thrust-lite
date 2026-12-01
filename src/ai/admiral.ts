@@ -2,11 +2,14 @@ import type { GameState } from '../game/state';
 import type { Order } from '../rules/orders';
 import { admiralAlpha } from './admiralAlpha';
 import { admiralBeta } from './admiralBeta';
+import { admiralGamma } from './admiralGamma';
 
-/** One ship firing at one target, with every weapon that bears. */
+/** One ship firing at one target. */
 export interface VolleyChoice {
   shooterId: string;
   targetId: string;
+  /** The weapons to fire, by index. Left out, every weapon that bears fires. */
+  weapons?: number[];
 }
 
 /**
@@ -29,7 +32,7 @@ export interface Admiral {
 }
 
 /** Every computer admiral, in the order the player setup lists them. */
-export const ADMIRALS: readonly Admiral[] = [admiralAlpha, admiralBeta];
+export const ADMIRALS: readonly Admiral[] = [admiralAlpha, admiralBeta, admiralGamma];
 
 /** The admiral with this id. Throws for an unknown one, which means the game state is broken. */
 export function admiralById(id: string): Admiral {

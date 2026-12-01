@@ -357,7 +357,12 @@ class Game {
       await this.enter(phase.activeShipId === null ? pass(before, playerId) : finishShip(before, playerId), before);
       return;
     }
+    let weapons = choice?.weapons;
     for (;;) {
+      if (weapons !== undefined) {
+        // The admiral holds some weapons back for another target.
+        session.controller.chooseWeapons(weapons);
+      }
       await sleep(COMPUTER_PAUSE_MS);
       if (this.disposed || this.targeting !== session) {
         return;
@@ -376,6 +381,7 @@ class Game {
         session.controller.cancel();
         return;
       }
+      weapons = next.weapons;
     }
   }
 
