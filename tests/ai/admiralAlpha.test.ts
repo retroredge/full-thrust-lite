@@ -41,8 +41,8 @@ const firing = (ships: Ship[], activeShipId: string | null = null): GameState =>
   });
 
 describe('the admiral registry', () => {
-  it('has Admiral Alpha, then Admiral Beta', () => {
-    expect(ADMIRALS.map((admiral) => admiral.name)).toEqual(['Admiral Alpha', 'Admiral Beta']);
+  it('has Admiral Alpha, then Beta, then Gamma', () => {
+    expect(ADMIRALS.map((admiral) => admiral.name)).toEqual(['Admiral Alpha', 'Admiral Beta', 'Admiral Gamma']);
     expect(admiralById('alpha')).toBe(admiralAlpha);
     expect(() => admiralById('omega')).toThrow(/no admiral/);
   });

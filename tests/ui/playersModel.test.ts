@@ -18,6 +18,7 @@ describe('the player setup', () => {
       { value: HUMAN, label: 'Human' },
       { value: 'alpha', label: 'Admiral Alpha' },
       { value: 'beta', label: 'Admiral Beta' },
+      { value: 'gamma', label: 'Admiral Gamma' },
     ]);
   });
 

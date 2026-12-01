@@ -236,6 +236,24 @@ export class Targeting {
     return true;
   }
 
+  /**
+   * Chooses which weapons fire at the target on show, by index, for a
+   * computer admiral that holds some back; the rest show as held back.
+   */
+  chooseWeapons(indexes: readonly number[]): void {
+    if (this.busyFiring || this.volleyShown) {
+      return;
+    }
+    for (const choice of this.choices) {
+      choice.selected = indexes.includes(choice.index);
+      const icon = this.shooterDrawing.querySelector<SVGGElement>(`[data-weapon="${choice.index}"]`);
+      icon?.classList.toggle('ssd-weapon-selected', choice.selected);
+      icon?.classList.toggle('ssd-weapon-available', !choice.selected);
+      icon?.setAttribute('aria-checked', String(choice.selected));
+    }
+    this.updatePool();
+  }
+
   /** Fires the weapons chosen at the target on show, as Fire! does. */
   fire(): void {
     void this.fireVolley();
@@ -414,7 +432,7 @@ export class Targeting {
       this.updatePool();
     };
     if (this.options.automatic === true) {
-      // The computer fires every weapon that bears; nothing to click.
+      // The computer fires every weapon that bears (unless it holds some back with `chooseWeapons`); nothing to click.
       sync();
       return;
     }

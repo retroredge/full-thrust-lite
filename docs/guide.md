@@ -79,6 +79,35 @@ with the main force. If Beta has no cruiser or battlecruiser left, his small
 ships fight as the main force; and if the enemy has no big ships left,
 nobody flanks.
 
+**Admiral Gamma** weighs the odds. At the start of each turn he sizes up
+both fleets (each ship's firepower times the share of its hull left) and
+takes a stance: **press** when he is well ahead, **careful** when well
+behind, otherwise **trade**. Then, for each ship, he tries every legal order
+and works out, where it would end:
+- **what it could deal** next fire phase: the expected damage from the dice
+  its weapons get at that range and arc (and the torpedoes' to-hit scores),
+  one target per fire control, with damage to dangerous or battered ships
+  counting for more;
+- **what it risks**: the expected damage every enemy could do to it,
+  allowing each enemy to turn as far as its thrust lets it.
+
+He takes the order with the best balance, minding the risk more the more
+careful his stance, with a small pull towards the enemy's biggest threat so
+he never just waits. So he closes in with ships that hit hardest up close,
+and stands off with ships that out-range the enemy. Like Alpha, he never
+goes faster than a ship's thrust, and he keeps every ship well inside the
+battle area. A ship that can no longer fire (no working fire control, or no
+weapons) gets clear of the enemy's guns but stays in the battle, so his
+side isn't beaten while it survives.
+
+In the fire phase he fires the most valuable shot first, of every ship that
+can fire and every target it can hit: the expected hull boxes, the chance of
+a kill and the chance of a threshold check, weighed by how dangerous the
+target is. A ship with two or more fire controls left and a second target
+splits its fire: it fires only the weapons that give a 90% chance of a kill,
+and holds the rest (shown unringed in the targeting view) for another
+target.
+
 **Resign** in the toolbar concedes the game and the other side wins. While a
 player is plotting or firing, it's that player who resigns; at other times
 the popup asks which side (against a computer, it's always the human side). It always asks first, with **Cancel** selected.
@@ -478,7 +507,7 @@ git worktree remove ../ftl-pages
 | `public/assets/` | Ship sprites for the map |
 | `src/rules/` | Game rules with no browser dependencies: courses, orders, movement, the battle area (`battleArea.ts`), beam fire and hull damage |
 | `src/data/` | Loading and validating designs and scenarios |
-| `src/ai/` | Computer admirals, pure like the rules: the `Admiral` interface and registry (`admiral.ts`), shared tactics (`tactics.ts`), Admiral Alpha (`admiralAlpha.ts`) and Admiral Beta (`admiralBeta.ts`) |
+| `src/ai/` | Computer admirals, pure like the rules: the `Admiral` interface and registry (`admiral.ts`), shared tactics (`tactics.ts`), Admiral Alpha (`admiralAlpha.ts`), Admiral Beta (`admiralBeta.ts`), Admiral Gamma (`admiralGamma.ts`) and the dice odds he uses (`odds.ts`) |
 | `src/game/` | Game state and turn flow (per-player plotting, lock-in, movement, weapons fire in `fire.ts`), what each player may see (`visibility.ts`), phase announcements and the movement log |
 | `src/audio/` | Generated sound effects |
 | `src/view/` | Scene, camera and the camera controller (fitting, gliding and zooming the view), projection, animation, starfield, fire envelopes (weapon reach) and the canvas renderer |
@@ -514,13 +543,15 @@ Computer players plug in at the same points. Each `Player` has an
 `src/ai/tactics.ts`: where the enemy will be next turn, each enemy's
 `firepower`, the search through every legal order for the best one
 (`bestOrder`), Alpha's close-then-hold rule (`closeThenHold`) and choosing a
-volley (`chooseVolleyBy`). An `Admiral` (`src/ai/admiral.ts`) has
+volley (`chooseVolleyBy`). `src/ai/odds.ts` works out the exact odds of a
+volley's damage, kills and threshold checks. An `Admiral` (`src/ai/admiral.ts`) has
 `plotOrders` and `chooseVolley`, and is only ever given
 `viewFor(state, itsId)`, so it can neither see nor change the other side's
 orders. `runComputer` in `src/main.ts` runs at the end of each `enter`: it
 applies the orders with `setOrder` and `lockInOrders`, or opens the
 targeting view in its automatic mode and fires each volley the admiral
-picks. To add an admiral, write it in `src/ai/` and add it to `ADMIRALS`;
+picks, with only the weapons it chose if it holds some back
+(`VolleyChoice.weapons`). To add an admiral, write it in `src/ai/` and add it to `ADMIRALS`;
 the player setup lists it from there.
 
 ### Adding ships and scenarios

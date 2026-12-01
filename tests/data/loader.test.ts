@@ -342,8 +342,8 @@ describe('shipped data files', () => {
       expect(ship.course).toBe(3);
     }
 
-    // Player Two ("they"): the battlecruiser with two frigates, on the east side heading west.
-    expect(classes(p2Ships)).toEqual(['red/battlecruiser', 'red/frigate', 'red/frigate']);
+    // Player Two ("they"): the battlecruiser with two destroyers, on the east side heading west.
+    expect(classes(p2Ships)).toEqual(['red/battlecruiser', 'red/destroyer', 'red/destroyer']);
     for (const ship of p2Ships) {
       expect(ship.position.x).toBeGreaterThan(0);
       expect(ship.course).toBe(9);
@@ -514,7 +514,7 @@ describe('shipped scenarios', () => {
   it('lists the three scenarios, numbered, with their titles and forces', () => {
     expect(catalogue.entries.map(({ number, title, summary }) => ({ number, title, summary }))).toEqual([
       { number: 1, title: 'Introductory Scenario', summary: 'DD, 2 FF vs 2 CL' },
-      { number: 2, title: 'They have a Battle Cruiser', summary: 'CH, CL, 2 DD vs BC, 2 FF' },
+      { number: 2, title: 'They have a Battle Cruiser', summary: 'CH, CL, 2 DD vs BC, 2 DD' },
       { number: 3, title: 'Big Fleet Battle', summary: 'BC, CH, 2 CL, 2 DD, 2 FF vs BC, CH, 2 CL, 2 DD, 2 FF' },
     ]);
   });

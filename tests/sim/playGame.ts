@@ -102,9 +102,9 @@ export function playGame(setup: GameSetup): GameResult {
         }
         const shooter = findShip(state, choice.shooterId)!;
         const target = findShip(state, choice.targetId)!;
-        const weapons = weaponBearings(state, shooter, target).flatMap((bearing, index) =>
-          bearing.kind === 'ok' ? [index] : [],
-        );
+        const weapons =
+          choice.weapons ??
+          weaponBearings(state, shooter, target).flatMap((bearing, index) => (bearing.kind === 'ok' ? [index] : []));
         state = fireVolley(state, choice.shooterId, choice.targetId, weapons, rng).next;
         if (state.phase.kind === 'gameOver') {
           ending = 'destroyed';
