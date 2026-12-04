@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ship } from '../../src/rules/ship';
-import { cycleShip } from '../../src/ui/shipCycle';
+import { cycleShip, pickUnder } from '../../src/ui/shipCycle';
 
 const makeShip = (id: string, playerId: string): Ship => ({
   id,
@@ -96,5 +96,22 @@ describe('cycleShip', () => {
 
   it('returns the ship object itself', () => {
     expect(cycleShip(SHIPS, 'R1', 1, 'red')).toBe(SHIPS[2]);
+  });
+});
+
+describe('pickUnder', () => {
+  it('picks the nearest ship under a fresh click', () => {
+    expect(pickUnder(['A', 'B', 'C'], null)).toBe('A');
+    expect(pickUnder(['A', 'B', 'C'], 'X')).toBe('A');
+  });
+
+  it('picks the next ship under a click on the same spot, wrapping round', () => {
+    expect(pickUnder(['A', 'B', 'C'], 'A')).toBe('B');
+    expect(pickUnder(['A', 'B', 'C'], 'C')).toBe('A');
+    expect(pickUnder(['A'], 'A')).toBe('A');
+  });
+
+  it('picks nothing on empty space', () => {
+    expect(pickUnder([], 'A')).toBeNull();
   });
 });

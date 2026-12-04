@@ -47,7 +47,7 @@ import { buildFireEnvelope, type FireEnvelope } from './view/fireEnvelope';
 import {
   buildScene,
   PICK_MARGIN_PX,
-  pickShip,
+  shipsAt,
   shipRadiusMu,
   TOUCH_PICK_MARGIN_PX,
   type Scene,
@@ -74,7 +74,7 @@ import { sleep } from './ui/fireEffects';
 import { renderOrderPanel } from './ui/orderPanel';
 import { buildToolbar } from './ui/toolbarModel';
 import { buildOrderPanel } from './ui/orderPanelModel';
-import { cycleShip } from './ui/shipCycle';
+import { cycleShip, pickUnder } from './ui/shipCycle';
 import { renderSsd, type WeaponMark } from './ui/ssdPanel';
 
 const BASE_URL = import.meta.env.BASE_URL;
@@ -86,6 +86,9 @@ const ZOOM_STEP = 1.35;
 const EXPLOSION_DURATION_MS = 1400;
 /** How long a computer admiral's targeting view waits before firing, and after the dice land, so it can be followed. */
 const COMPUTER_PAUSE_MS = 1000;
+
+/** A click within this many pixels of the last one picks the next ship under it, for ships hidden under others. */
+const REPICK_DISTANCE_PX = 8;
 /** Phases in which the side panel shows weapons fire rather than movement orders. */
 const FIRE_PHASES: ReadonlySet<Phase['kind']> = new Set(['firing', 'fireComplete', 'gameOver']);
 /** The selected ship's range circles and arc lines, in every phase. */
@@ -132,6 +135,8 @@ class Game {
 
   private readonly view: CameraController;
   private selectedShipId: string | null = null;
+  /** Where the last click on the map was, and the ship it picked, so clicking there again picks the next ship under it. */
+  private lastPick: { point: Vec2; shipId: string } | null = null;
   private animation: Animation | null = null;
   /** The most recent movement phase, kept so it can be replayed. */
   private lastMovement: { moves: Record<string, MoveResult>; before: GameState } | null = null;
@@ -871,17 +876,12 @@ class Game {
     this.requestFrame();
   }
 
-  /**
-   * Steps through the plotting player's ships, or the firing player's ships,
-   * or every ship otherwise.
-   */
+  /** Steps through every ship, both sides', so enemy ships can be looked at even when hidden under others on the map. */
   private cycleShip(step: 1 | -1): void {
     if (this.targeting !== null) {
       return;
     }
-    const phase = this.state.phase;
-    const playerId = phase.kind === 'firing' ? phase.playerId : this.viewerId;
-    const ship = cycleShip(this.state.ships, this.selectedShipId, step, playerId);
+    const ship = cycleShip(this.state.ships, this.selectedShipId, step, null);
     if (ship !== null) {
       this.select(ship.id, true);
     }
@@ -984,8 +984,20 @@ class Game {
       },
       onClick: (point, touch) => {
         const margin = touch ? TOUCH_PICK_MARGIN_PX : PICK_MARGIN_PX;
-        const picked = pickShip(this.scene, point, this.view.camera, this.renderer.viewport, this.projection, margin);
-        this.clickShip(picked?.id ?? null);
+        let candidates = shipsAt(this.scene, point, this.view.camera, this.renderer.viewport, this.projection, margin).map(
+          (ship) => ship.id,
+        );
+        const targeting = this.targeting;
+        if (targeting !== null && this.actingComputer(this.state) === null) {
+          // While targeting, a click on a pile of ships goes to the targets in it, not the ship on top.
+          const targets = candidates.filter((id) => targeting.controller.targetIds.has(id));
+          candidates = targets.length > 0 ? targets : candidates;
+        }
+        const last = this.lastPick;
+        const again = last !== null && Math.hypot(point.x - last.point.x, point.y - last.point.y) <= REPICK_DISTANCE_PX;
+        const picked = pickUnder(candidates, again ? last.shipId : null);
+        this.lastPick = picked === null ? null : { point, shipId: picked };
+        this.clickShip(picked);
       },
     });
   }
@@ -1147,9 +1159,11 @@ class Game {
     let targetIds = shooter === null ? null : new Set(validTargets(this.state, shooter).map((target) => target.id));
     // While targeting: the ships it can still fire at, and a line to the one on show.
     let targetLine: SceneTargetLine | null = null;
+    let focusTargetId: string | null = null;
     if (this.targeting !== null) {
       targetIds = this.targeting.controller.targetIds;
       const target = this.targeting.controller.target;
+      focusTargetId = target?.ship.id ?? null;
       const from = findShip(shown, this.targeting.shooterId);
       const to = target === null ? undefined : findShip(shown, target.ship.id);
       if (from !== undefined && to !== undefined && target !== null) {
@@ -1180,6 +1194,7 @@ class Game {
       poses,
       trails,
       targetIds,
+      focusTargetId,
       targetLine,
       fireEnvelope: this.rangeEnvelope(shown, this.selectedShipId === null ? undefined : poses?.[this.selectedShipId]),
       explosions,

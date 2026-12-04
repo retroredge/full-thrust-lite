@@ -17,3 +17,17 @@ export function cycleShip(ships: readonly Ship[], currentId: string | null, step
   }
   return fleet[(index + step + fleet.length) % fleet.length]!;
 }
+
+/**
+ * Which of the ships under a click to pick, by id, nearest first. A click on
+ * the same spot as the last one, which picked `previous`, picks the next ship
+ * under it (wrapping round), so ships hidden under others can be reached by
+ * clicking again. Otherwise, the nearest.
+ */
+export function pickUnder(candidates: readonly string[], previous: string | null): string | null {
+  const index = previous === null ? -1 : candidates.indexOf(previous);
+  if (index === -1) {
+    return candidates[0] ?? null;
+  }
+  return candidates[(index + 1) % candidates.length]!;
+}

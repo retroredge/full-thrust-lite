@@ -123,6 +123,16 @@ describe('Gamma moving', () => {
     expect(range).toBeLessThanOrEqual(36);
   });
 
+  it('chases a ship running away faster than its own thrust', () => {
+    // The enemy is 60 mu ahead at velocity 10, running; the cruiser has thrust 4.
+    const view = plotting([
+      { ...ship('R', 'red', 'cruiser', 0, 0), velocity: 4 },
+      { ...ship('B', 'blue', 'escort', 0, -60), velocity: 10 },
+    ]);
+    const move = resolveMove(view.ships[0]!, admiralGamma.plotOrders(view, 'red')['R']!);
+    expect(move.velocity).toBe(8);
+  });
+
   it('gets a ship that can no longer fire away from the enemy, but keeps it in the battle', () => {
     const view = plotting([
       { ...ship('R', 'red', 'escort', 0, 0, 6), fireControlsLost: [0] },

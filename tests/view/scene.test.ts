@@ -6,6 +6,7 @@ import {
   MIN_SHIP_RADIUS_PX,
   buildScene,
   pickShip,
+  shipsAt,
   sizeClassOf,
   shipRadiusPx,
   TOUCH_PICK_MARGIN_PX,
@@ -227,6 +228,17 @@ describe('pickShip', () => {
     expect(pickShip(scene, point, camera, viewport, projection, TOUCH_PICK_MARGIN_PX)?.id).toBe('CH1');
   });
 
+  it('lists every ship under the point, nearest first, so ones hidden under others can be reached', () => {
+    const scene = buildScene(standardState());
+    const ch = scene.ships.find((ship) => ship.id === 'CH1')!;
+    const piled: Scene = {
+      ...scene,
+      ships: [...scene.ships, { ...ch, id: 'UNDER', position: { x: ch.position.x + 0.3, y: ch.position.y } }],
+    };
+    const point = screenOf(piled, 'CH1');
+    expect(shipsAt(piled, point, camera, viewport, projection).map((ship) => ship.id)).toEqual(['CH1', 'UNDER']);
+  });
+
   it('returns null on empty space', () => {
     const scene = buildScene(standardState());
     expect(pickShip(scene, { x: 400, y: 300 }, camera, viewport, projection)).toBeNull();
@@ -257,6 +269,19 @@ describe('buildScene while choosing a target', () => {
       ['DD1', 'normal'],
       ['CH1', 'target'],
       ['DD2', 'dimmed'],
+    ]);
+  });
+
+  it('rings only the target on show, leaving the other targets plain and the rest dimmed', () => {
+    const scene = buildScene(standardState(), {
+      selectedShipId: 'DD1',
+      targetIds: new Set(['CH1', 'DD2']),
+      focusTargetId: 'CH1',
+    });
+    expect(scene.ships.map((ship) => [ship.id, ship.emphasis])).toEqual([
+      ['DD1', 'normal'],
+      ['CH1', 'target'],
+      ['DD2', 'normal'],
     ]);
   });
 

@@ -15,7 +15,6 @@ import {
   firepower,
   hullLeft,
   largestFirst,
-  overspeed,
   projectedEnemies,
   rounded,
   type ProjectedEnemy,
@@ -191,14 +190,34 @@ export function moveScore(view: GameState, ship: Ship, move: MoveResult, assessm
 }
 
 /**
+ * Beyond this distance from every enemy, in mu, a ship is chasing: past a
+ * class-3 beam's 36 mu reach, with a turn's move to spare.
+ */
+export const CHASE_RANGE = 48;
+
+/**
+ * How fast a ship may go, in mu a turn. Normally its thrust, so it can always
+ * stop in one turn. But with every enemy beyond `CHASE_RANGE`, it may go as
+ * fast as the fastest enemy plus its thrust, or an enemy running away faster
+ * than its thrust could never be caught. Once back in reach, the normal
+ * limit returns and it slows down as hard as it can.
+ */
+export function speedLimit(ship: Ship, enemies: readonly ProjectedEnemy[]): number {
+  const thrust = availableThrust(ship);
+  const chasing = enemies.length > 0 && enemies.every((enemy) => distance(ship.position, enemy.position) > CHASE_RANGE);
+  return chasing ? thrust + Math.max(...enemies.map((enemy) => enemy.ship.velocity)) : thrust;
+}
+
+/**
  * An armed ship's order. Of every legal order: one that keeps it inside the
- * battle area; then one leaving it no faster than its thrust, so it can
- * always stop; then the best `moveScore`; then the least thrust.
+ * battle area; then one leaving it no faster than its `speedLimit`; then the
+ * best `moveScore`; then the least thrust.
  */
 export function gammaOrder(view: GameState, ship: Ship, assessment: Assessment): Order {
+  const limit = speedLimit(ship, assessment.enemies);
   return bestOrder(ship, (move, order) => [
     nearEdge(move.end.position, assessment.enemies) ? 1 : 0,
-    overspeed(ship, move),
+    Math.max(0, move.velocity - limit),
     -rounded(moveScore(view, ship, move, assessment)),
     thrustUsed(order),
   ]);

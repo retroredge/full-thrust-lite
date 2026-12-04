@@ -95,8 +95,11 @@ He takes the order with the best balance, minding the risk more the more
 careful his stance, with a small pull towards the enemy's biggest threat so
 he never just waits. So he closes in with ships that hit hardest up close,
 and stands off with ships that out-range the enemy. Like Alpha, he never
-goes faster than a ship's thrust, and he keeps every ship well inside the
-battle area. A ship that can no longer fire (no working fire control, or no
+goes faster than a ship's thrust while the enemy is in reach, so it can
+always stop. But a ship with every enemy more than 48 mu away is chasing:
+it may go as fast as the fastest enemy plus its thrust, so a ship running
+away can't simply outpace him. He keeps every ship well inside the battle
+area. A ship that can no longer fire (no working fire control, or no
 weapons) gets clear of the enemy's guns but stays in the battle, so his
 side isn't beaten while it survives.
 
@@ -181,8 +184,9 @@ shrinks by the same amount.
 - **Plot orders** in the Movement orders panel, under the ship systems
   display on the right. It works on the selected ship: select a ship on the
   map, or with `Prev ship` / `Next ship` at the bottom of the panel, which
-  step through the plotting player's ships. Each player starts their plotting
-  with one of their own ships selected.
+  step through every ship, enemy ships too, so you can look at one hidden
+  under your own. Each player starts their plotting with one of their own
+  ships selected.
 - For one of your own ships the panel shows its current velocity (V) and
   course (C), then the inputs: a thrust change, and a turn of **P** (port,
   anticlockwise), **–** (no turn) or **S** (starboard, clockwise) with a
@@ -197,6 +201,9 @@ shrinks by the same amount.
 - Once everyone has locked in, the panel shows each ship's order for the turn
   and its result.
 - **Map**: drag to pan, scroll or pinch to zoom, click a ship to select it.
+  Where ships overlap, clicking the same spot again picks the next ship
+  under it, round and round. While targeting, a click on a pile of ships
+  goes to the ones you can fire at.
   While plotting or firing, selecting a ship by any means (a click, `Prev
   ship` / `Next ship`, or the game picking one) fits every ship on the map,
   as `Fit all` does, so the enemy stays in sight. So does showing a target,
@@ -231,7 +238,7 @@ shrinks by the same amount.
 ### Firing
 
 - On your go, select one of your ships (on the map, or with `Prev ship` /
-  `Next ship`, which step through all your ships). The map fits every ship,
+  `Next ship`, which step through every ship). The map fits every ship,
   and shows the ship's **reach** (see *Range circles* above), counting only
   the beams it hasn't fired yet. Enemy ships it can hit get a
   pulsing yellow ring; everything else is dimmed.
@@ -241,7 +248,10 @@ shrinks by the same amount.
     tinted in its owner's colour, with a note if it has already fired this
     turn;
   - the map narrows to make room and fits every ship, with a
-    bright yellow line between them labelled with the range.
+    bright yellow line between them labelled with the range;
+  - only the target keeps its pulsing yellow ring, so it stands out on a
+    crowded map. The other ships you could fire at lose theirs but aren't
+    dimmed, and you can still click one, or use Prev / Next, to switch.
 - On your ship's display the beams that can hit the target are ringed in
   yellow, with a tag showing the dice each rolls at this range, and all start
   chosen. Click a beam (or Tab to it and press Space) to hold it back for

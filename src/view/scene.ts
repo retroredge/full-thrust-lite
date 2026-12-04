@@ -85,6 +85,12 @@ export interface SceneOptions {
   trails?: Readonly<Record<string, Vec2[]>>;
   /** Ships that can be fired at now; when set, every other ship is dimmed. */
   targetIds?: ReadonlySet<string> | null;
+  /**
+   * The target on show in the targeting view, if any. Only it gets the target
+   * ring; the other ships that could be fired at are drawn plainly, neither
+   * ringed nor dimmed, so on a crowded map it's clear which one is targeted.
+   */
+  focusTargetId?: string | null;
   fireEnvelope?: FireEnvelope | null;
   explosions?: SceneExplosion[];
   targetLine?: SceneTargetLine | null;
@@ -140,7 +146,11 @@ function emphasisFor(shipId: string, options: SceneOptions): SceneShip['emphasis
   if (targets === null || targets === undefined || shipId === options.selectedShipId) {
     return 'normal';
   }
-  return targets.has(shipId) ? 'target' : 'dimmed';
+  if (!targets.has(shipId)) {
+    return 'dimmed';
+  }
+  const focus = options.focusTargetId;
+  return focus === null || focus === undefined || focus === shipId ? 'target' : 'normal';
 }
 
 /** Smallest radius, in pixels, that a ship is drawn or clicked at, however far out the view is. */
@@ -171,6 +181,28 @@ export const PICK_MARGIN_PX = 4;
 export const TOUCH_PICK_MARGIN_PX = 16;
 
 /**
+ * Every ship under a screen point, within `margin` pixels of its base ring,
+ * nearest first. Ships can overlap on a crowded map, so there may be several.
+ */
+export function shipsAt(
+  scene: Scene,
+  screenPoint: Vec2,
+  camera: Camera,
+  viewport: Viewport,
+  projection: Projection,
+  margin = PICK_MARGIN_PX,
+): SceneShip[] {
+  return scene.ships
+    .map((ship) => {
+      const centre = projection.worldToScreen(ship.position, camera, viewport);
+      return { ship, distance: Math.hypot(centre.x - screenPoint.x, centre.y - screenPoint.y) };
+    })
+    .filter(({ ship, distance }) => distance <= shipRadiusPx(ship, camera) + margin)
+    .sort((a, b) => a.distance - b.distance)
+    .map(({ ship }) => ship);
+}
+
+/**
  * The ship under a screen point, if any, within `margin` pixels of its base
  * ring. The nearest ship wins when several are in reach.
  */
@@ -182,15 +214,5 @@ export function pickShip(
   projection: Projection,
   margin = PICK_MARGIN_PX,
 ): SceneShip | null {
-  let best: SceneShip | null = null;
-  let bestDistance = Infinity;
-  for (const ship of scene.ships) {
-    const centre = projection.worldToScreen(ship.position, camera, viewport);
-    const distance = Math.hypot(centre.x - screenPoint.x, centre.y - screenPoint.y);
-    if (distance <= shipRadiusPx(ship, camera) + margin && distance < bestDistance) {
-      best = ship;
-      bestDistance = distance;
-    }
-  }
-  return best;
+  return shipsAt(scene, screenPoint, camera, viewport, projection, margin)[0] ?? null;
 }
