@@ -1,0 +1,35 @@
+{
+  "id": "ogre-battle",
+  "number": 6,
+  "name": "Ogre Battle",
+  "description": "Two battle groups of heavyweights meet just beyond weapon range: three battlecruisers in an arrowhead with two heavy cruisers behind, against four battlecruisers in a diamond dead ahead, heading north-north-east across their bows.",
+  "players": [
+    {
+      "id": "p1",
+      "name": "Player One",
+      "colour": "#4cc27a",
+      "fleet": "green",
+      "points": { "npv": 1087, "cpv": 980 },
+      "ships": [
+        { "id": "BC1", "design": "battlecruiser", "name": "Indomitable", "x": -20, "y": 0, "course": 3, "velocity": 8 },
+        { "id": "BC2", "design": "battlecruiser", "name": "Inflexible", "x": -30, "y": -10, "course": 3, "velocity": 8 },
+        { "id": "BC3", "design": "battlecruiser", "name": "Indefatigable", "x": -30, "y": 10, "course": 3, "velocity": 8 },
+        { "id": "CH1", "design": "heavy-cruiser", "name": "Resolute", "x": -40, "y": -10, "course": 3, "velocity": 8 },
+        { "id": "CH2", "design": "heavy-cruiser", "name": "Achilles", "x": -40, "y": 10, "course": 3, "velocity": 8 }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Player Two",
+      "colour": "#e8322b",
+      "fleet": "red",
+      "points": { "npv": 1128, "cpv": 1076 },
+      "ships": [
+        { "id": "BC4", "design": "battlecruiser", "name": "Invincible", "x": 35, "y": -9, "course": 1, "velocity": 8 },
+        { "id": "BC5", "design": "battlecruiser", "name": "Lion", "x": 21, "y": -5, "course": 1, "velocity": 8 },
+        { "id": "BC6", "design": "battlecruiser", "name": "Tiger", "x": 39, "y": 5, "course": 1, "velocity": 8 },
+        { "id": "BC7", "design": "battlecruiser", "name": "Princess Royal", "x": 25, "y": 9, "course": 1, "velocity": 8 }
+      ]
+    }
+  ]
+}
