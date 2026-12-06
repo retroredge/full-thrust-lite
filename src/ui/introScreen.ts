@@ -43,21 +43,21 @@ export function showIntro(
       checked: entry === selected,
       'aria-describedby': 'intro-details',
     });
+    const option = h(
+      'label',
+      { class: 'intro-option' },
+      input,
+      h('span', { class: 'intro-number' }, `${entry.number}.`),
+      h('span', { class: 'intro-title' }, entry.title),
+    );
     input.addEventListener('change', () => {
       if (input.checked) {
         selected = entry;
         showSelected();
+        scrollIntoList(list, option);
       }
     });
-    list.append(
-      h(
-        'label',
-        { class: 'intro-option' },
-        input,
-        h('span', { class: 'intro-number' }, `${entry.number}.`),
-        h('span', { class: 'intro-title' }, entry.title),
-      ),
-    );
+    list.append(option);
   }
   showSelected();
 
@@ -109,4 +109,19 @@ export function showIntro(
       resolve(selected);
     });
   });
+}
+
+/**
+ * Scrolls the scenario list, and only the list, so a row is wholly in view,
+ * e.g. after the arrow keys select one below the fold. Not `scrollIntoView`,
+ * which can scroll the page too.
+ */
+function scrollIntoList(list: HTMLElement, row: HTMLElement): void {
+  const top = row.offsetTop - list.offsetTop;
+  const bottom = top + row.offsetHeight;
+  if (top < list.scrollTop) {
+    list.scrollTop = top;
+  } else if (bottom > list.scrollTop + list.clientHeight) {
+    list.scrollTop = bottom - list.clientHeight;
+  }
 }

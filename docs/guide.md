@@ -5,7 +5,9 @@ build and run the game.
 
 ## How to play
 
-The game opens on the scenario list. The first scenario is selected, and the
+The game opens on the scenario list, which shows three and a half
+scenarios at a time and scrolls, with its scroll bar always showing, when
+there are more. The first scenario is selected, and the
 box below the list shows its title, a short description, its forces and
 how many points each side is worth (see [Ship points](points.md)); choose another with a click or the
 arrow keys, then press **Play** (or Enter). **Menu** in the toolbar leaves

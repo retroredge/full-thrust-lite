@@ -607,6 +607,35 @@ tr:focus-visible {
   display: grid;
   gap: 6px;
   margin-bottom: 16px;
+  /* Room for three and a half scenarios: the half row, and a scroll bar
+     that is always shown, are the clue that there are more. */
+  max-height: 168px;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  /* Room for the selected row's focus outline, which would be clipped at the edges. */
+  padding: 4px 6px 4px 4px;
+}
+
+/* A scroll bar that stays visible, not one that only shows while scrolling. */
+.intro-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.intro-list::-webkit-scrollbar-track {
+  background: var(--bg);
+  border-radius: 4px;
+}
+
+.intro-list::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .intro-list {
+    scrollbar-color: var(--line) var(--bg);
+    scrollbar-width: thin;
+  }
 }
 
 .intro-option {
