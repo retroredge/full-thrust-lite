@@ -1,0 +1,29 @@
+{
+  "id": "mop-up",
+  "number": 5,
+  "name": "Mop up",
+  "description": "A battlecruiser runs down four frigates, the last of a beaten squadron. They are already within 24 mu, so they must turn and fight.",
+  "players": [
+    {
+      "id": "p1",
+      "name": "Player One",
+      "colour": "#4cc27a",
+      "fleet": "green",
+      "points": { "npv": 245, "cpv": 226 },
+      "ships": [{ "id": "BC1", "design": "battlecruiser", "name": "Indomitable", "x": -9, "y": 0, "course": 3, "velocity": 10 }]
+    },
+    {
+      "id": "p2",
+      "name": "Player Two",
+      "colour": "#e8322b",
+      "fleet": "red",
+      "points": { "npv": 252, "cpv": 192 },
+      "ships": [
+        { "id": "FF1", "design": "frigate", "name": "Kestrel", "x": 9, "y": -9, "course": 3, "velocity": 10 },
+        { "id": "FF2", "design": "frigate", "name": "Merlin", "x": 9, "y": -3, "course": 3, "velocity": 10 },
+        { "id": "FF3", "design": "frigate", "name": "Hobby", "x": 9, "y": 3, "course": 3, "velocity": 10 },
+        { "id": "FF4", "design": "frigate", "name": "Falcon", "x": 9, "y": 9, "course": 3, "velocity": 10 }
+      ]
+    }
+  ]
+}
