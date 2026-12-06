@@ -1,0 +1,35 @@
+{
+  "id": "ambush",
+  "number": 4,
+  "name": "Ambush!",
+  "description": "Two light cruisers, led by a destroyer, steam east in single column, 10 mu apart. Two groups of three frigates spring an ambush from either side of the column's rear, 40 mu out and coming in fast.",
+  "players": [
+    {
+      "id": "p1",
+      "name": "Player One",
+      "colour": "#4cc27a",
+      "fleet": "green",
+      "points": { "npv": 272, "cpv": 213 },
+      "ships": [
+        { "id": "DD1", "design": "destroyer", "name": "Arrow", "x": 10, "y": 0, "course": 3, "velocity": 12 },
+        { "id": "CL1", "design": "light-cruiser", "name": "Dauntless", "x": 0, "y": 0, "course": 3, "velocity": 12 },
+        { "id": "CL2", "design": "light-cruiser", "name": "Valiant", "x": -10, "y": 0, "course": 3, "velocity": 12 }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Player Two",
+      "colour": "#e8322b",
+      "fleet": "red",
+      "points": { "npv": 378, "cpv": 288 },
+      "ships": [
+        { "id": "FF1", "design": "frigate", "name": "Kestrel", "x": -16, "y": -40, "course": 4, "velocity": 24 },
+        { "id": "FF2", "design": "frigate", "name": "Merlin", "x": -10, "y": -40, "course": 4, "velocity": 24 },
+        { "id": "FF3", "design": "frigate", "name": "Hobby", "x": -4, "y": -40, "course": 4, "velocity": 24 },
+        { "id": "FF4", "design": "frigate", "name": "Falcon", "x": -16, "y": 40, "course": 1, "velocity": 24 },
+        { "id": "FF5", "design": "frigate", "name": "Harrier", "x": -10, "y": 40, "course": 1, "velocity": 24 },
+        { "id": "FF6", "design": "frigate", "name": "Goshawk", "x": -4, "y": 40, "course": 1, "velocity": 24 }
+      ]
+    }
+  ]
+}
