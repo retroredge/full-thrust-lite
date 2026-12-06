@@ -109,6 +109,7 @@ the battlecruiser, which has a second torpedo and a much bigger drive.
 | Big Fleet Battle | 2 FF, 2 DD, 2 CL, CH, BC | the same | 921 v 959 | 765 v 814 |
 | Ambush! | 2 CL, DD | 6 FF | 272 v 378 | 213 v 288 |
 | Mop up | BC | 4 FF | 245 v 252 | 226 v 192 |
+| Ogre Battle | 3 BC, 2 CH | 4 BC | 1087 v 1128 | 980 v 1076 |
 
 *They have a Battle Cruiser* shows the difference between the systems: by NPV
 red is 19 points ahead, but CPV, which charges more for red's one big ship,

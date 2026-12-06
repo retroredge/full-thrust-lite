@@ -1,3 +1,3 @@
 {
-  "scenarios": ["introductory", "battlecruiser", "big-fleet-battle", "ambush", "mop-up"]
+  "scenarios": ["introductory", "battlecruiser", "big-fleet-battle", "ambush", "mop-up", "ogre-battle"]
 }
