@@ -1,0 +1,34 @@
+{
+  "id": "help-is-on-the-way",
+  "number": 7,
+  "name": "Help Is on the Way",
+  "description": "A battlecruiser drifts with both drives knocked out, and a mixed red squadron has closed in ahead of it for the kill. A light cruiser, a destroyer and a frigate are racing to its aid from 48 mu astern, two turns away. Can it hold on until help arrives?",
+  "players": [
+    {
+      "id": "p1",
+      "name": "Player One",
+      "colour": "#4cc27a",
+      "fleet": "green",
+      "points": { "npv": 495, "cpv": 420 },
+      "ships": [
+        { "id": "BC1", "design": "battlecruiser", "name": "Indomitable", "x": 0, "y": 0, "course": 3, "velocity": 2, "drivesLost": [0, 1] },
+        { "id": "CL1", "design": "light-cruiser", "name": "Valiant", "x": -48, "y": -6, "course": 3, "velocity": 12 },
+        { "id": "DD1", "design": "destroyer", "name": "Arrow", "x": -48, "y": 6, "course": 3, "velocity": 12 },
+        { "id": "FF2", "design": "frigate", "name": "Swift", "x": -56, "y": 0, "course": 3, "velocity": 12 }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Player Two",
+      "colour": "#e8322b",
+      "fleet": "red",
+      "points": { "npv": 432, "cpv": 354 },
+      "ships": [
+        { "id": "CH1", "design": "heavy-cruiser", "name": "Peregrine", "x": 20, "y": 0, "course": 9, "velocity": 4 },
+        { "id": "CL2", "design": "light-cruiser", "name": "Osprey", "x": 18, "y": -8, "course": 9, "velocity": 4 },
+        { "id": "DD2", "design": "destroyer", "name": "Kestrel", "x": 22, "y": 8, "course": 9, "velocity": 4 },
+        { "id": "FF1", "design": "frigate", "name": "Merlin", "x": 16, "y": 12, "course": 9, "velocity": 4 }
+      ]
+    }
+  ]
+}
