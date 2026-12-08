@@ -12,6 +12,8 @@ export interface ScenarioShip {
   y: number;
   course: number;
   velocity: number;
+  /** Drives already knocked out when the scenario starts, by index into the design's drives (left out: all working). */
+  drivesLost?: number[];
 }
 
 export interface ScenarioPlayer {
@@ -263,6 +265,18 @@ export function parseScenario(raw: unknown, designs: ReadonlyMap<string, ShipDes
       if (!isFiniteNumber(ship.x) || !isFiniteNumber(ship.y)) {
         problems.push(`${label} needs numeric "x" and "y" positions.`);
       }
+      if (ship.drivesLost !== undefined) {
+        const design = fleet !== null && isText(ship.design) ? designs.get(designKey(fleet, ship.design)) : undefined;
+        const count = design?.drives.length ?? 0;
+        const lost: unknown[] = Array.isArray(ship.drivesLost) ? ship.drivesLost : [];
+        const valid =
+          Array.isArray(ship.drivesLost) &&
+          lost.every((index) => typeof index === 'number' && Number.isInteger(index) && index >= 0 && index < count) &&
+          new Set(lost).size === lost.length;
+        if (!valid && (design !== undefined || !Array.isArray(ship.drivesLost))) {
+          problems.push(`${label} has "drivesLost" that must list different drive numbers, from 0 to one less than its drives.`);
+        }
+      }
     });
   });
 
@@ -272,7 +286,7 @@ export function parseScenario(raw: unknown, designs: ReadonlyMap<string, ShipDes
   return raw as unknown as Scenario;
 }
 
-/** Builds the starting ships for a scenario, with every drive working. */
+/** Builds the starting ships for a scenario, with every drive working but those in its `drivesLost`. */
 export function createShips(scenario: Scenario, designs: ReadonlyMap<string, ShipDesign>): Ship[] {
   return scenario.players.flatMap((player) =>
     player.ships.map((entry): Ship => {
@@ -291,7 +305,10 @@ export function createShips(scenario: Scenario, designs: ReadonlyMap<string, Shi
         position: { x: entry.x, y: entry.y },
         course: entry.course,
         velocity: entry.velocity,
-        drives: design.drives.map((drive) => ({ thrust: drive.thrust, functional: true })),
+        drives: design.drives.map((drive, index) => ({
+          thrust: drive.thrust,
+          functional: !(entry.drivesLost ?? []).includes(index),
+        })),
         hullDamage: 0,
         weaponsLost: [],
         fireControlsLost: [],

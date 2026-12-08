@@ -595,6 +595,11 @@ In a scenario in `public/data/scenarios/`, each player names their `fleet`
 fleet (e.g. `"design": "frigate"`). Each player's `points` is the total of
 their ships' points; the Points line on the scenario list shows it.
 
+A ship can start the scenario damaged with `drivesLost`, the drives already
+knocked out, numbered from 0 in the design's order: e.g. `"drivesLost": [0, 1]`
+leaves a two-drive ship drifting, unable to turn or change speed. Points are
+still those of the undamaged design.
+
 When you add or change a design or a scenario, update its `points`:
 `tests/rules/points.test.ts` fails, giving the right numbers, until they
 match.

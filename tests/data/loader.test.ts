@@ -304,6 +304,26 @@ describe('createShips', () => {
     expect(designs.get('red/frigate')!.drives[0]).toEqual({ thrust: 3 });
   });
 
+  it('starts a ship with the drives in its drivesLost knocked out', () => {
+    const designs = frigates();
+    const raw = validScenario();
+    raw.players[0].ships[0].drivesLost = [0, 1];
+    const ships = createShips(parseScenario(raw, designs), designs);
+    expect(ships[0]!.drives).toEqual([
+      { thrust: 3, functional: false },
+      { thrust: 3, functional: false },
+    ]);
+    expect(ships[1]!.drives.every((drive) => drive.functional)).toBe(true);
+  });
+
+  it('rejects drivesLost naming a drive the design does not have, or one twice', () => {
+    for (const drivesLost of [[2], [0, 0], [-1], 'all']) {
+      const raw = validScenario();
+      raw.players[0].ships[0].drivesLost = drivesLost;
+      expect(problemsFrom(() => parseScenario(raw, frigates()))).toEqual([expect.stringContaining('drivesLost')]);
+    }
+  });
+
   it('throws a ValidationError for a design that is not loaded', () => {
     const scenario = validScenario() as Scenario;
     expect(() => createShips(scenario, new Map())).toThrow(ValidationError);
@@ -511,14 +531,20 @@ describe('shipped scenarios', () => {
     expect(designIds.map((id) => designs.get(designKey('red', id))!.code)).toEqual(['FF', 'DD', 'CL', 'CH', 'BC']);
   });
 
-  it('lists the six scenarios, numbered, with their titles and forces', () => {
+  it('lists the eight scenarios, numbered, with their titles and forces', () => {
     expect(catalogue.entries.map(({ number, title, summary }) => ({ number, title, summary }))).toEqual([
       { number: 1, title: 'Introductory Scenario', summary: 'DD, 2 FF vs 2 CL' },
-      { number: 2, title: 'They have a Battle Cruiser', summary: 'CH, CL, 2 DD vs BC, 2 DD' },
+      { number: 2, title: 'They Have a Battle Cruiser', summary: 'CH, CL, 2 DD vs BC, 2 DD' },
       { number: 3, title: 'Big Fleet Battle', summary: 'BC, CH, 2 CL, 2 DD, 2 FF vs BC, CH, 2 CL, 2 DD, 2 FF' },
       { number: 4, title: 'Ambush!', summary: '2 CL, DD vs 6 FF' },
-      { number: 5, title: 'Mop up', summary: 'BC vs 4 FF' },
+      { number: 5, title: 'Mop Up', summary: 'BC vs 4 FF' },
       { number: 6, title: 'Ogre Battle', summary: '3 BC, 2 CH vs 4 BC' },
+      { number: 7, title: 'Help Is on the Way', summary: 'BC, CL, DD, FF vs CH, CL, DD, FF' },
+      {
+        number: 8,
+        title: 'Attack Ships on Fire off the Shoulder of Orion',
+        summary: '2 BC, CH, 3 CL, 2 DD, 2 FF vs 2 BC, CH, 3 CL, 4 FF',
+      },
     ]);
   });
 

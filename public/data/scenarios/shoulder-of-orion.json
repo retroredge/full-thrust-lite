@@ -1,0 +1,46 @@
+{
+  "id": "shoulder-of-orion",
+  "number": 8,
+  "name": "Attack Ships on Fire off the Shoulder of Orion",
+  "description": "Two battle groups are already trading fire at 24 to 36 mu: green's Indomitable group heading east, red's Lion group heading west. Out of range to the north, red's Invincible group is coming down on Indomitable, while to the south green's Inflexible group is closing on Lion's flank. Who gets their reinforcements in first?",
+  "players": [
+    {
+      "id": "p1",
+      "name": "Player One",
+      "colour": "#4cc27a",
+      "fleet": "green",
+      "points": { "npv": 1267, "cpv": 1071 },
+      "ships": [
+        { "id": "BC1", "design": "battlecruiser", "name": "Indomitable", "x": -13, "y": 0, "course": 3, "velocity": 6 },
+        { "id": "CH1", "design": "heavy-cruiser", "name": "Resolute", "x": -20, "y": -6, "course": 3, "velocity": 6 },
+        { "id": "CL1", "design": "light-cruiser", "name": "Dauntless", "x": -20, "y": 6, "course": 3, "velocity": 6 },
+        { "id": "DD1", "design": "destroyer", "name": "Arrow", "x": -13, "y": -9, "course": 3, "velocity": 6 },
+        { "id": "FF1", "design": "frigate", "name": "Swift", "x": -13, "y": 9, "course": 3, "velocity": 6 },
+        { "id": "BC2", "design": "battlecruiser", "name": "Inflexible", "x": 15, "y": 58, "course": 12, "velocity": 10 },
+        { "id": "CL2", "design": "light-cruiser", "name": "Valiant", "x": 8, "y": 66, "course": 12, "velocity": 10 },
+        { "id": "CL3", "design": "light-cruiser", "name": "Danae", "x": 22, "y": 66, "course": 12, "velocity": 10 },
+        { "id": "DD2", "design": "destroyer", "name": "Ardent", "x": 9, "y": 49, "course": 12, "velocity": 10 },
+        { "id": "FF2", "design": "frigate", "name": "Sparrowhawk", "x": 21, "y": 49, "course": 12, "velocity": 10 }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Player Two",
+      "colour": "#e8322b",
+      "fleet": "red",
+      "points": { "npv": 1318, "cpv": 1145 },
+      "ships": [
+        { "id": "BC3", "design": "battlecruiser", "name": "Invincible", "x": 10, "y": -58, "course": 7, "velocity": 10 },
+        { "id": "CH2", "design": "heavy-cruiser", "name": "Peregrine", "x": 20, "y": -6, "course": 9, "velocity": 6 },
+        { "id": "CL4", "design": "light-cruiser", "name": "Osprey", "x": 8, "y": -68, "course": 7, "velocity": 10 },
+        { "id": "FF3", "design": "frigate", "name": "Merlin", "x": 11, "y": -47, "course": 7, "velocity": 10 },
+        { "id": "FF5", "design": "frigate", "name": "Kestrel", "x": 0, "y": -53, "course": 7, "velocity": 10 },
+        { "id": "BC4", "design": "battlecruiser", "name": "Lion", "x": 13, "y": 0, "course": 9, "velocity": 6 },
+        { "id": "CL5", "design": "light-cruiser", "name": "Hobby", "x": 20, "y": 6, "course": 9, "velocity": 6 },
+        { "id": "CL6", "design": "light-cruiser", "name": "Goshawk", "x": 20, "y": -61, "course": 7, "velocity": 10 },
+        { "id": "FF4", "design": "frigate", "name": "Falcon", "x": 13, "y": 9, "course": 9, "velocity": 6 },
+        { "id": "FF6", "design": "frigate", "name": "Harrier", "x": 13, "y": -9, "course": 9, "velocity": 6 }
+      ]
+    }
+  ]
+}
