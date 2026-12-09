@@ -112,6 +112,7 @@ the battlecruiser, which has a second torpedo and a much bigger drive.
 | Ogre Battle | 3 BC, 2 CH | 4 BC | 1087 v 1128 | 980 v 1076 |
 | Help Is on the Way | BC (drives out), CL, DD, FF | CH, CL, DD, FF | 495 v 432 | 420 v 354 |
 | Attack Ships on Fire off the Shoulder of Orion | 2 BC, CH, 3 CL, 2 DD, 2 FF | 2 BC, CH, 3 CL, 4 FF | 1267 v 1318 | 1071 v 1145 |
+| It's a Trap! | CH, 2 CL, 2 DD | CH, 8 FF | 518 v 691 | 417 v 547 |
 
 *They Have a Battle Cruiser* shows the difference between the systems: by NPV
 red is 19 points ahead, but CPV, which charges more for red's one big ship,

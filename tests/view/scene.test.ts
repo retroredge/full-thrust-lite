@@ -239,6 +239,14 @@ describe('pickShip', () => {
     expect(shipsAt(piled, point, camera, viewport, projection).map((ship) => ship.id)).toEqual(['CH1', 'UNDER']);
   });
 
+  it('lists ships at exactly the same spot top first, the one drawn last', () => {
+    const scene = buildScene(standardState());
+    const ch = scene.ships.find((ship) => ship.id === 'CH1')!;
+    const piled: Scene = { ...scene, ships: [{ ...ch, id: 'UNDER' }, ...scene.ships] };
+    const point = screenOf(piled, 'CH1');
+    expect(shipsAt(piled, point, camera, viewport, projection).map((ship) => ship.id)).toEqual(['CH1', 'UNDER']);
+  });
+
   it('returns null on empty space', () => {
     const scene = buildScene(standardState());
     expect(pickShip(scene, { x: 400, y: 300 }, camera, viewport, projection)).toBeNull();

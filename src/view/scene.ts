@@ -192,14 +192,17 @@ export function shipsAt(
   projection: Projection,
   margin = PICK_MARGIN_PX,
 ): SceneShip[] {
-  return scene.ships
-    .map((ship) => {
-      const centre = projection.worldToScreen(ship.position, camera, viewport);
-      return { ship, distance: Math.hypot(centre.x - screenPoint.x, centre.y - screenPoint.y) };
-    })
-    .filter(({ ship, distance }) => distance <= shipRadiusPx(ship, camera) + margin)
-    .sort((a, b) => a.distance - b.distance)
-    .map(({ ship }) => ship);
+  return (
+    scene.ships
+      .map((ship, index) => {
+        const centre = projection.worldToScreen(ship.position, camera, viewport);
+        return { ship, index, distance: Math.hypot(centre.x - screenPoint.x, centre.y - screenPoint.y) };
+      })
+      .filter(({ ship, distance }) => distance <= shipRadiusPx(ship, camera) + margin)
+      // Ships at the same spot: the one drawn on top (later in the list) first.
+      .sort((a, b) => a.distance - b.distance || b.index - a.index)
+      .map(({ ship }) => ship)
+  );
 }
 
 /**

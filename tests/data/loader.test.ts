@@ -531,7 +531,7 @@ describe('shipped scenarios', () => {
     expect(designIds.map((id) => designs.get(designKey('red', id))!.code)).toEqual(['FF', 'DD', 'CL', 'CH', 'BC']);
   });
 
-  it('lists the eight scenarios, numbered, with their titles and forces', () => {
+  it('lists the nine scenarios, numbered, with their titles and forces', () => {
     expect(catalogue.entries.map(({ number, title, summary }) => ({ number, title, summary }))).toEqual([
       { number: 1, title: 'Introductory Scenario', summary: 'DD, 2 FF vs 2 CL' },
       { number: 2, title: 'They Have a Battle Cruiser', summary: 'CH, CL, 2 DD vs BC, 2 DD' },
@@ -545,6 +545,7 @@ describe('shipped scenarios', () => {
         title: 'Attack Ships on Fire off the Shoulder of Orion',
         summary: '2 BC, CH, 3 CL, 2 DD, 2 FF vs 2 BC, CH, 3 CL, 4 FF',
       },
+      { number: 9, title: "It's a Trap!", summary: 'CH, 2 CL, 2 DD vs CH, 8 FF' },
     ]);
   });
 

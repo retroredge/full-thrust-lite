@@ -2,7 +2,7 @@
   "id": "shoulder-of-orion",
   "number": 8,
   "name": "Attack Ships on Fire off the Shoulder of Orion",
-  "description": "Two battle groups are already trading fire at 24 to 36 mu: green's Indomitable group heading east, red's Lion group heading west. Out of range to the north, red's Invincible group is coming down on Indomitable, while to the south green's Inflexible group is closing on Lion's flank. Who gets their reinforcements in first?",
+  "description": "Two battle groups are already trading fire. Out of range to the north and to the south two other groups are closing in to join the battle.",
   "players": [
     {
       "id": "p1",
