@@ -5,6 +5,7 @@ import {
   assessBattle,
   evadeOrder,
   gammaVolley,
+  openingSpeed,
   planShot,
   stanceFor,
   threatTo,
@@ -131,6 +132,23 @@ describe('Gamma moving', () => {
     ]);
     const move = resolveMove(view.ships[0]!, admiralGamma.plotOrders(view, 'red')['R']!);
     expect(move.velocity).toBe(8);
+  });
+
+  it('keeps up the chase once in reach of a ship still running away faster than its thrust', () => {
+    // The enemy is 24 mu ahead at velocity 10, running; the cruiser (thrust 4) is already at 8.
+    const view = plotting([
+      { ...ship('R', 'red', 'cruiser', 0, 0), velocity: 8 },
+      { ...ship('B', 'blue', 'escort', 0, -24), velocity: 10 },
+    ]);
+    const move = resolveMove(view.ships[0]!, admiralGamma.plotOrders(view, 'red')['R']!);
+    expect(move.velocity).toBeGreaterThanOrEqual(8);
+  });
+
+  it('measures how fast an enemy opens the range', () => {
+    const me = { position: { x: 0, y: 0 } };
+    expect(openingSpeed(me, { position: { x: 0, y: -20 }, course: 12, velocity: 10 })).toBeCloseTo(10);
+    expect(openingSpeed(me, { position: { x: 0, y: -20 }, course: 6, velocity: 10 })).toBeCloseTo(-10);
+    expect(openingSpeed(me, { position: { x: 0, y: -20 }, course: 3, velocity: 10 })).toBeCloseTo(0);
   });
 
   it('gets a ship that can no longer fire away from the enemy, but keeps it in the battle', () => {

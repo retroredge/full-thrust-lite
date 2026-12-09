@@ -98,9 +98,10 @@ careful his stance, with a small pull towards the enemy's biggest threat so
 he never just waits. So he closes in with ships that hit hardest up close,
 and stands off with ships that out-range the enemy. Like Alpha, he never
 goes faster than a ship's thrust while the enemy is in reach, so it can
-always stop. But a ship with every enemy more than 48 mu away is chasing:
-it may go as fast as the fastest enemy plus its thrust, so a ship running
-away can't simply outpace him. He keeps every ship well inside the battle
+always stop. But a ship is chasing when every enemy is either more than
+48 mu away or running from it faster than its thrust: it may go as fast as
+the fastest enemy plus its thrust, so a ship running away can't simply
+outpace him, and he keeps up the chase once he has closed in. He keeps every ship well inside the battle
 area. A ship that can no longer fire (no working fire control, or no
 weapons) gets clear of the enemy's guns but stays in the battle, so his
 side isn't beaten while it survives.
@@ -206,13 +207,18 @@ shrinks by the same amount.
   Where ships overlap, clicking the same spot again picks the next ship
   under it, round and round. While targeting, a click on a pile of ships
   goes to the ones you can fire at.
-  While plotting or firing, selecting a ship by any means (a click, `Prev
-  ship` / `Next ship`, or the game picking one) fits every ship on the map,
-  as `Fit all` does, so the enemy stays in sight. So does showing a target,
-  and closing the targeting view. The fit is around the ships themselves,
-  not their range circles. At other times `Prev ship` / `Next ship` centre
-  the map on the ship they select. At the start of each player's plotting
-  the map fits every ship too.
+  While plotting, selecting a ship by any means (a click, `Prev ship` /
+  `Next ship`, or the game picking one) fits every ship on the map, as
+  `Fit all` does, so the enemy stays in sight. The fit is around the ships
+  themselves, not their range circles. At the start of each player's
+  plotting the map fits every ship too.
+  While firing, selecting a ship centres the map on it and fits its range
+  circles: its whole reach, fired or not, so the zoom holds steady. Ships
+  running away far off don't pull the map out of the action. Showing a
+  target fits just the firing ship and the target. Closing the targeting
+  view goes back to the firing ship's reach.
+  At other times `Prev ship` / `Next ship` centre the map on the ship they
+  select.
 - Selecting any ship, your own or the enemy's, shows its **ship systems
   display** (weapons with fire arcs, fire control, hull boxes and drives) on a
   background tinted with its owner's colour. The selected ship has a pulsing
@@ -240,8 +246,8 @@ shrinks by the same amount.
 ### Firing
 
 - On your go, select one of your ships (on the map, or with `Prev ship` /
-  `Next ship`, which step through every ship). The map fits every ship,
-  and shows the ship's **reach** (see *Range circles* above), counting only
+  `Next ship`, which step through every ship). The map centres on it and
+  fits its range circles, and shows the ship's **reach** (see *Range circles* above), counting only
   the beams it hasn't fired yet. Enemy ships it can hit get a
   pulsing yellow ring; everything else is dimmed.
 - Click a ringed enemy on the map to **target** it. There is no popup: the targeting view keeps the map
@@ -249,7 +255,7 @@ shrinks by the same amount.
   - the target's systems display opens in a new column beside your ship's,
     tinted in its owner's colour, with a note if it has already fired this
     turn;
-  - the map narrows to make room and fits every ship, with a
+  - the map narrows to make room and fits your ship and the target, with a
     bright yellow line between them labelled with the range;
   - only the target keeps its pulsing yellow ring, so it stands out on a
     crowded map. The other ships you could fire at lose theirs but aren't

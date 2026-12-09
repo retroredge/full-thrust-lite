@@ -1,6 +1,6 @@
 import { fireControlsLeft, shipsAbleToFire, validTargets, weaponBearings } from '../game/fire';
 import { designOf, findShip, type GameState } from '../game/state';
-import { turnCourse, type Vec2 } from '../rules/course';
+import { courseVector, turnCourse, type Vec2 } from '../rules/course';
 import { BATTLE_AREA_RANGE } from '../rules/battleArea';
 import { hullBoxes } from '../rules/fire';
 import type { MoveResult } from '../rules/movement';
@@ -196,15 +196,33 @@ export function moveScore(view: GameState, ship: Ship, move: MoveResult, assessm
 export const CHASE_RANGE = 48;
 
 /**
+ * How fast an enemy is opening the range from a ship, in mu a turn: its
+ * velocity along the line from the ship to it, negative if it is closing.
+ */
+export function openingSpeed(ship: Pick<Ship, 'position'>, enemy: Pick<Ship, 'position' | 'course' | 'velocity'>): number {
+  const range = distance(ship.position, enemy.position);
+  if (range === 0) {
+    return 0;
+  }
+  const heading = courseVector(enemy.course);
+  const dx = enemy.position.x - ship.position.x;
+  const dy = enemy.position.y - ship.position.y;
+  return (enemy.velocity * (heading.x * dx + heading.y * dy)) / range;
+}
+
+/**
  * How fast a ship may go, in mu a turn. Normally its thrust, so it can always
- * stop in one turn. But with every enemy beyond `CHASE_RANGE`, it may go as
- * fast as the fastest enemy plus its thrust, or an enemy running away faster
- * than its thrust could never be caught. Once back in reach, the normal
- * limit returns and it slows down as hard as it can.
+ * stop in one turn. But it is chasing when every enemy is either beyond
+ * `CHASE_RANGE` or running away from it faster than its thrust: then it may
+ * go as fast as the fastest enemy plus its thrust, or an enemy running away
+ * could never be caught. Counting the runners near at hand too keeps it from
+ * braking as soon as it closes in, only to fall behind again.
  */
 export function speedLimit(ship: Ship, enemies: readonly ProjectedEnemy[]): number {
   const thrust = availableThrust(ship);
-  const chasing = enemies.length > 0 && enemies.every((enemy) => distance(ship.position, enemy.position) > CHASE_RANGE);
+  const chasing =
+    enemies.length > 0 &&
+    enemies.every((enemy) => distance(ship.position, enemy.position) > CHASE_RANGE || openingSpeed(ship, enemy.ship) > thrust);
   return chasing ? thrust + Math.max(...enemies.map((enemy) => enemy.ship.velocity)) : thrust;
 }
 

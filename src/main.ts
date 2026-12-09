@@ -33,7 +33,7 @@ import { viewFor } from './game/visibility';
 import type { Vec2 } from './rules/course';
 import type { MoveResult } from './rules/movement';
 import type { Order } from './rules/orders';
-import type { Rng } from './rules/fire';
+import { RANGE_BAND, type Rng } from './rules/fire';
 import type { Ship } from './rules/ship';
 import { seededRandom, seedFromSearch } from './game/random';
 import { easeInOut, pathPoints, pathUpTo, poseAt, type AnimatedPose } from './view/animate';
@@ -43,7 +43,7 @@ import { CanvasRenderer } from './view/canvasRenderer';
 import { OverheadProjection, type Projection } from './view/projection';
 import { createPlayback, isFinished, restart, tick, type Playback } from './view/playback';
 import type { BoardRenderer } from './view/renderer';
-import { buildFireEnvelope, type FireEnvelope } from './view/fireEnvelope';
+import { buildFireEnvelope, envelopeRadius, type FireEnvelope } from './view/fireEnvelope';
 import {
   buildScene,
   PICK_MARGIN_PX,
@@ -598,7 +598,7 @@ class Game {
     controller.start();
   }
 
-  /** Fits every ship into the map, narrowed now for the target's column, when a new target is shown. */
+  /** Fits the firing ship and the target into the map, narrowed now for the target's column, when a new target is shown. */
   private showTarget(target: FireTarget | null): void {
     const targeting = this.targeting;
     this.requestFrame();
@@ -606,8 +606,9 @@ class Game {
       return;
     }
     targeting.fittedId = target.ship.id;
+    const shooter = findShip(this.state, targeting.shooterId);
     // The target column has just taken some of the map's width; the fit measures it afresh.
-    this.fitAllShips();
+    this.view.fit(this.shipCircles(shooter === undefined ? [target.ship] : [shooter, target.ship]));
   }
 
   /** Ends targeting: closes the target column and applies whatever was fired. */
@@ -624,8 +625,8 @@ class Game {
     if (this.disposed) {
       return;
     }
-    // The map has widened again: fit every ship into it, unless a new go's
-    // announcement picks a ship and fits the map itself.
+    // The map has widened again: fit the firing ship's reach into it, unless
+    // a new go's announcement picks a ship and fits the map itself.
     const refit = targeting.state.phase.kind === 'firing' && announcementFor(targeting.before, targeting.state) === null;
     if (targeting.controller.fired) {
       this.selectedShipId = targeting.shooterId;
@@ -634,7 +635,7 @@ class Game {
       this.renderPanels();
     }
     if (refit && this.selectedShipId === targeting.shooterId && !this.disposed) {
-      this.fitAllShips();
+      this.fitReach(targeting.shooterId);
     }
     this.focusMainActionIfLost();
   }
@@ -858,17 +859,21 @@ class Game {
   }
 
   /**
-   * Selects a ship. While plotting or firing, selecting any ship, by any
-   * means and even the one already selected, fits every ship on the map, as
-   * Fit all does, so the enemy stays in sight. At other times `centre`
-   * (Prev / Next ship) centres the map on the ship.
+   * Selects a ship. While plotting, selecting any ship, by any means and even
+   * the one already selected, fits every ship on the map, as Fit all does, so
+   * the enemy stays in sight. While firing, it centres the map on the ship and
+   * fits its weapon reach, so the action fills the map even when ships far
+   * off are running away. At other times `centre` (Prev / Next ship) centres
+   * the map on the ship.
    */
   private select(shipId: string | null, centre: boolean): void {
     this.selectedShipId = shipId;
     const ship = shipId === null ? undefined : findShip(this.state, shipId);
     const phase = this.state.phase;
-    if (ship !== undefined && (phase.kind === 'plotting' || phase.kind === 'firing')) {
+    if (ship !== undefined && phase.kind === 'plotting') {
       this.fitAllShips();
+    } else if (ship !== undefined && phase.kind === 'firing') {
+      this.fitReach(ship.id);
     } else if (centre && ship !== undefined) {
       this.view.centreOn(ship.position);
     }
@@ -930,6 +935,21 @@ class Game {
 
   private shipCircles(ships: readonly { id: string; position: Vec2 }[]): Circle[] {
     return ships.map((ship) => ({ ...ship.position, radius: this.ringRadius(ship.id) }));
+  }
+
+  /**
+   * Centres the map on a ship and fits its weapon reach: all of it, fired or
+   * not, so the zoom holds steady through the fire phase. A ship with no
+   * weapons gets the longest beam reach, three range bands.
+   */
+  private fitReach(shipId: string): void {
+    const ship = findShip(this.state, shipId);
+    if (ship === undefined) {
+      return;
+    }
+    const envelope = buildFireEnvelope(ship, designOf(this.state, ship), [], RANGE_COLOUR);
+    const reach = envelope === null ? 3 * RANGE_BAND : envelopeRadius(envelope);
+    this.view.fit([{ ...ship.position, radius: Math.max(reach, this.ringRadius(shipId)) }]);
   }
 
   /** Fits every ship on the map, as Fit all does. */
