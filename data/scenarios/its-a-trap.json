@@ -1,0 +1,40 @@
+{
+  "id": "its-a-trap",
+  "number": 9,
+  "name": "It's a Trap!",
+  "description": "A cruiser squadron investigates a seemingly derelict heavy cruiser floating in deep space.",
+  "players": [
+    {
+      "id": "p1",
+      "name": "Player One",
+      "colour": "#4cc27a",
+      "fleet": "green",
+      "points": { "npv": 518, "cpv": 417 },
+      "ships": [
+        { "id": "DD1", "design": "destroyer", "name": "Arrow", "x": -37, "y": -6, "course": 3, "velocity": 8 },
+        { "id": "DD2", "design": "destroyer", "name": "Ardent", "x": -37, "y": 6, "course": 3, "velocity": 8 },
+        { "id": "CH1", "design": "heavy-cruiser", "name": "Resolute", "x": -45, "y": 0, "course": 3, "velocity": 8 },
+        { "id": "CL1", "design": "light-cruiser", "name": "Dauntless", "x": -53, "y": -6, "course": 3, "velocity": 8 },
+        { "id": "CL2", "design": "light-cruiser", "name": "Valiant", "x": -53, "y": 6, "course": 3, "velocity": 8 }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Player Two",
+      "colour": "#e8322b",
+      "fleet": "red",
+      "points": { "npv": 691, "cpv": 547 },
+      "ships": [
+        { "id": "FF1", "design": "frigate", "name": "Kestrel", "x": 0, "y": 0, "course": 9, "velocity": 0 },
+        { "id": "FF2", "design": "frigate", "name": "Merlin", "x": 0, "y": 0, "course": 9, "velocity": 0 },
+        { "id": "FF3", "design": "frigate", "name": "Hobby", "x": 0, "y": 0, "course": 9, "velocity": 0 },
+        { "id": "FF4", "design": "frigate", "name": "Falcon", "x": 0, "y": 0, "course": 9, "velocity": 0 },
+        { "id": "FF5", "design": "frigate", "name": "Harrier", "x": 0, "y": 0, "course": 9, "velocity": 0 },
+        { "id": "FF6", "design": "frigate", "name": "Goshawk", "x": 0, "y": 0, "course": 9, "velocity": 0 },
+        { "id": "FF7", "design": "frigate", "name": "Kite", "x": 0, "y": 0, "course": 9, "velocity": 0 },
+        { "id": "FF8", "design": "frigate", "name": "Buzzard", "x": 0, "y": 0, "course": 9, "velocity": 0 },
+        { "id": "CH2", "design": "heavy-cruiser", "name": "Lazarus", "x": 0, "y": 0, "course": 3, "velocity": 0, "drivesLost": [0, 1] }
+      ]
+    }
+  ]
+}
