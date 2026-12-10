@@ -45,6 +45,9 @@ export function alphaVolley(view: GameState, playerId: string): VolleyChoice | n
 export const admiralAlpha: Admiral = {
   id: 'alpha',
   name: 'Admiral Alpha',
+  grade: 'EASY',
+  description:
+    'A steady old hand of the line. He closes to medium range, heaves to facing the enemy and pounds away at the biggest hull in sight.',
   plotOrders(view, playerId) {
     const aim = enemyBulk(view, playerId);
     const orders: Record<string, Order> = {};

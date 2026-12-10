@@ -195,11 +195,6 @@ describe('announcementFor', () => {
       });
     });
 
-    it('says when the loser resigned', () => {
-      const resigned = makeState(4, { kind: 'gameOver', winnerId: 'p1', resignedId: 'p2' });
-      expect(announcementFor(makeState(4, firing('p2')), resigned)?.detail).toBe('Rebel Fleet resigned.');
-    });
-
     it("says when some of the loser's ships left the battle rather than being destroyed", () => {
       const won = { ...makeState(4, { kind: 'gameOver', winnerId: 'p1' }), withdrawn: [{ ship: shipOf('B1', 'p2'), turn: 4 }] };
       expect(announcementFor(makeState(4, MOVING), won)?.detail).toBe(

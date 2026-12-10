@@ -16,8 +16,8 @@ import { appendToLog, type LogEntry } from './log';
  *   `activeShipId` is the ship that has started firing and must finish before
  *   play passes on.
  * - `fireComplete`: all firing is done and the turn is ready to end.
- * - `gameOver`: one side has no ships left in the battle, destroyed or gone,
- *   or has resigned (`resignedId`). `winnerId` is null for a draw: the last
+ * - `gameOver`: one side has no ships left in the battle, destroyed or gone.
+ *   `winnerId` is null for a draw: the last
  *   ships on both sides left the battle in the same move.
  */
 export type Phase =
@@ -26,7 +26,7 @@ export type Phase =
   | { kind: 'movementComplete' }
   | { kind: 'firing'; playerId: string; activeShipId: string | null }
   | { kind: 'fireComplete' }
-  | { kind: 'gameOver'; winnerId: string | null; resignedId?: string };
+  | { kind: 'gameOver'; winnerId: string | null };
 
 /**
  * For the default branch of a switch that should cover every case, e.g. every
@@ -292,25 +292,6 @@ function checkBattleArea(state: GameState): GameState {
 /** True if the ship ended the last move out of reach of every enemy ship, and leaves the battle unless it closes in. */
 export function isLeaving(state: GameState, shipId: string): boolean {
   return state.leaving.includes(shipId);
-}
-
-/**
- * A player resigns, conceding the game: the other player wins at once. It can
- * happen at any point in a turn, but not once the game is over. The game is
- * for two players, so there is always exactly one other player to win.
- */
-export function resign(state: GameState, playerId: string): GameState {
-  if (state.phase.kind === 'gameOver') {
-    throw new Error('The game is already over.');
-  }
-  if (!state.players.some((player) => player.id === playerId)) {
-    throw new Error(`There is no player with id "${playerId}".`);
-  }
-  const others = state.players.filter((player) => player.id !== playerId);
-  if (others.length !== 1) {
-    throw new Error('Resigning needs exactly two players.');
-  }
-  return { ...state, phase: { kind: 'gameOver', winnerId: others[0]!.id, resignedId: playerId } };
 }
 
 /** Ends the turn once the fire phase is complete, and starts the next turn with the first player plotting. */

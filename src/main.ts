@@ -22,7 +22,6 @@ import {
   findShip,
   lockInOrders,
   plottingPlayer,
-  resign,
   resolveMovement,
   setOrder,
   type GameState,
@@ -127,7 +126,6 @@ class Game {
   private readonly turnStatus = getElement('turn-status');
   private readonly scenarioTitle = getElement('scenario-title');
   private readonly executeButton = getElement<HTMLButtonElement>('execute');
-  private readonly resignButton = getElement<HTMLButtonElement>('resign');
   private readonly app = getElement('app');
   private readonly targetSide = getElement('target-side');
   private readonly shipNav = getElement('ship-nav');
@@ -659,54 +657,6 @@ class Game {
     await this.enter(lockInOrders(previous, player.id), previous);
   }
 
-  /**
-   * A player resigns, after confirming, and the other side wins. While a
-   * player is plotting or firing, it's that player who resigns; otherwise
-   * the players choose which side. Cancel has the focus either way.
-   */
-  private async askToResign(): Promise<void> {
-    const phase = this.state.phase;
-    if (isDialogOpen() || phase.kind === 'gameOver' || this.animation !== null || this.targeting !== null) {
-      return;
-    }
-    const previous = this.state;
-    // Only a human side can resign. Against a computer that's always the one human side.
-    const players = previous.players.filter((player) => player.admiral === null);
-    if (players.length === 0) {
-      return;
-    }
-    const current =
-      players.length === 1
-        ? players[0]
-        : (plottingPlayer(previous) ?? (phase.kind === 'firing' ? findPlayer(previous, phase.playerId) : undefined));
-    let resigning: string | null = null;
-    if (current !== undefined && current !== null) {
-      const others = previous.players.filter((player) => player.id !== current.id).map((player) => player.name);
-      const confirmed = await confirm({
-        title: `Resign, ${current.name}?`,
-        message: `${others.join(' and ')} will win the game. This can't be undone.`,
-        confirmLabel: 'Resign',
-        colour: current.colour,
-        safeDefault: true,
-      });
-      resigning = confirmed ? current.id : null;
-    } else {
-      const choice = await choose({
-        title: 'Resign the game?',
-        message: "Which side resigns? The other side wins the game. This can't be undone.",
-        choices: [
-          { value: '', label: 'Cancel', focus: true },
-          ...players.map((player) => ({ value: player.id, label: `${player.name} resigns` })),
-        ],
-      });
-      resigning = choice === '' ? null : choice;
-    }
-    if (resigning === null || this.state !== previous || this.disposed) {
-      return;
-    }
-    await this.enter(resign(previous, resigning), previous);
-  }
-
   /** Asks whether to abandon this game and go back to the scenario list. */
   private async askToLeave(): Promise<void> {
     if (isDialogOpen()) {
@@ -841,9 +791,6 @@ class Game {
     } else {
       this.executeButton.style.setProperty('--lock-colour', toolbar.main.colour);
     }
-    this.resignButton.disabled = toolbar.resignDisabled;
-    // With no human playing there is nobody to resign: Menu leaves instead.
-    this.resignButton.hidden = this.state.players.every((player) => player.admiral !== null);
   }
 
   private plotOrder(shipId: string, order: Order): void {
@@ -962,7 +909,6 @@ class Game {
     getElement('next-ship').addEventListener('click', () => this.cycleShip(1), { signal: this.listeners.signal });
     getElement('fit-all').addEventListener('click', () => this.fitAllShips(), { signal: this.listeners.signal });
     getElement('menu').addEventListener('click', () => void this.askToLeave(), { signal: this.listeners.signal });
-    this.resignButton.addEventListener('click', () => void this.askToResign(), { signal: this.listeners.signal });
     getElement('zoom-in').addEventListener('click', () => this.view.zoomBy(ZOOM_STEP), { signal: this.listeners.signal });
     getElement('zoom-out').addEventListener('click', () => this.view.zoomBy(1 / ZOOM_STEP), { signal: this.listeners.signal });
     this.executeButton.addEventListener('click', () => void this.mainAction(), { signal: this.listeners.signal });

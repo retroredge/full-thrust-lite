@@ -7,7 +7,6 @@ import {
   lockInOrders,
   orderFor,
   plottingPlayer,
-  resign,
   resolveMovement,
   setOrder,
   type GameState,
@@ -568,23 +567,6 @@ describe('the battle area', () => {
     // Were R1 judged after B1 had gone, it would have no enemies left and so would not count as out of reach.
     const { next } = resolveMovement(lockInAll(playTurn(loneShips())));
     expect(next.withdrawn.map((gone) => gone.ship.id).sort()).toEqual(['B1', 'R1']);
-  });
-});
-
-describe('resign', () => {
-  it('ends the game at once, with the other player winning', () => {
-    const state = resign(standardGame(), 'red');
-    expect(state.phase).toEqual({ kind: 'gameOver', winnerId: 'blue', resignedId: 'red' });
-  });
-
-  it('can happen in any phase, by either player', () => {
-    const moved = resolveMovement(lockInAll(standardGame())).next;
-    expect(resign(moved, 'blue').phase).toEqual({ kind: 'gameOver', winnerId: 'red', resignedId: 'blue' });
-  });
-
-  it('is refused once the game is over, or for an unknown player', () => {
-    expect(() => resign(resign(standardGame(), 'red'), 'blue')).toThrow(/already over/);
-    expect(() => resign(standardGame(), 'green')).toThrow(/no player/);
   });
 });
 

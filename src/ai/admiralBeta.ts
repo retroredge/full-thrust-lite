@@ -309,6 +309,9 @@ export function betaVolley(view: GameState, playerId: string): VolleyChoice | nu
 export const admiralBeta: Admiral = {
   id: 'beta',
   name: 'Admiral Beta',
+  grade: 'MEDIUM',
+  description:
+    'A dashing raider. He throws his fast escorts round your flanks, fights at knife range and goes straight for your deadliest ship.',
   plotOrders(view, playerId) {
     const target = flankTarget(view, playerId);
     const orders: Record<string, Order> = {};

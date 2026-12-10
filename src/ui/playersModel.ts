@@ -1,4 +1,4 @@
-import { ADMIRALS, admiralById } from '../ai/admiral';
+import { ADMIRALS, admiralById, type Grade } from '../ai/admiral';
 import type { ScenarioPlayer } from '../data/loader';
 import type { SideSetup } from '../game/state';
 import { capitalise } from '../text';
@@ -9,9 +9,21 @@ export type SideChoices = Record<string, string | null>;
 /** The value the player setup's dropdown uses for a human. */
 export const HUMAN = 'human';
 
-/** The dropdown's options: Human, then every admiral. */
+/** The dropdown's options: Human, then every admiral with his grade, e.g. "Admiral Alpha – EASY". */
 export function sideOptions(): { value: string; label: string }[] {
-  return [{ value: HUMAN, label: 'Human' }, ...ADMIRALS.map((admiral) => ({ value: admiral.id, label: admiral.name }))];
+  return [
+    { value: HUMAN, label: 'Human' },
+    ...ADMIRALS.map((admiral) => ({ value: admiral.id, label: `${admiral.name} – ${admiral.grade}` })),
+  ];
+}
+
+/** What the player setup says under a side about its choice: the admiral's grade and description, or none for a human. */
+export function sideBlurb(value: string): { grade: Grade | null; description: string } {
+  if (value === HUMAN) {
+    return { grade: null, description: 'You give the orders.' };
+  }
+  const admiral = admiralById(value);
+  return { grade: admiral.grade, description: admiral.description };
 }
 
 /** What the player setup starts with: a human for the first side (green), and Admiral Alpha for the rest. */

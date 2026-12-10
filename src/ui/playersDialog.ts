@@ -1,7 +1,7 @@
 import type { ScenarioPlayer } from '../data/loader';
 import { showDialog } from './dialog';
 import { h } from './dom';
-import { HUMAN, defaultChoices, sideLabel, sideOptions, type SideChoices } from './playersModel';
+import { HUMAN, defaultChoices, sideBlurb, sideLabel, sideOptions, type SideChoices } from './playersModel';
 
 /**
  * Asks who plays each side of the chosen scenario: a human, or a computer
@@ -19,14 +19,30 @@ export async function choosePlayers(scenarioName: string, players: readonly Scen
         h('option', { value: option.value, selected: option.value === (choices[player.id] ?? HUMAN) }, option.label),
       ),
     );
+    const blurb = h('p', { class: 'players-blurb', id: `${id}-blurb` });
+    const describe = () => {
+      const { grade, description } = sideBlurb(select.value);
+      blurb.replaceChildren(
+        ...(grade === null ? [] : [h('span', { class: `players-grade grade-${grade.toLowerCase()}` }, grade), ' ']),
+        description,
+      );
+    };
+    select.setAttribute('aria-describedby', blurb.id);
     select.addEventListener('change', () => {
       choices[player.id] = select.value === HUMAN ? null : select.value;
+      describe();
     });
+    describe();
     return h(
       'div',
-      { class: 'players-row' },
-      h('label', { for: id, class: 'players-side', style: `color: ${player.colour}` }, sideLabel(player)),
-      select,
+      { class: 'players-side-block' },
+      h(
+        'div',
+        { class: 'players-row' },
+        h('label', { for: id, class: 'players-side', style: `color: ${player.colour}` }, sideLabel(player)),
+        select,
+      ),
+      blurb,
     );
   });
   const dialog = h(

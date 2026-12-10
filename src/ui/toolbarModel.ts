@@ -33,7 +33,6 @@ export interface Toolbar {
   turn: string;
   activity: string;
   main: MainButton;
-  resignDisabled: boolean;
 }
 
 /**
@@ -116,7 +115,6 @@ export function buildToolbar(state: GameState, context: ToolbarContext): Toolbar
         colour: acting.colour,
         disabled: true,
       },
-      resignDisabled: true,
     };
   }
 
@@ -137,7 +135,6 @@ export function buildToolbar(state: GameState, context: ToolbarContext): Toolbar
       turn: `Turn ${state.turn}`,
       activity,
       main: { ...main, disabled: targeting.busy },
-      resignDisabled: true,
     };
   }
 
@@ -149,6 +146,5 @@ export function buildToolbar(state: GameState, context: ToolbarContext): Toolbar
     turn: `Turn ${state.turn}`,
     activity,
     main: { ...main, disabled: phase.kind === 'moving' || busy || over },
-    resignDisabled: busy || over,
   };
 }

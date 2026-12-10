@@ -16,7 +16,10 @@ the game, after asking, and returns to the list.
 **Who is playing?** After Play, a popup sets who plays each side: a
 **Human** or a computer admiral. It starts with a human for green and
 **Admiral Alpha** for red; any pairing works, including human against human
-(hot seat) and Alpha against Alpha. **Back** returns to the scenario list.
+(hot seat) and Alpha against Alpha. Each admiral has a grade, shown in the
+dropdown and in a coloured tag under it with a line in character: Alpha is
+**EASY**, Beta **MEDIUM** and Gamma **HARD**, as the computer v computer
+sims rank them. **Back** returns to the scenario list.
 A computer side goes by its admiral's name, with its fleet added if both
 sides have the same admiral, e.g. *Admiral Alpha (Green)*.
 
@@ -27,8 +30,7 @@ after the dice, so you can follow them. Meanwhile the main button reads
 e.g. *Admiral Alpha firing…* and is greyed out, and its targeting can't be
 changed. The rest still waits for a press: Movement complete, each go's
 popup, and End turn. In computer against computer that lets you set the
-pace. Resign always resigns the human side, and is hidden when no human is
-playing.
+pace.
 
 **Admiral Alpha** closes in, then stops and faces the enemy. He judges
 enemy ships by where they will be after their next move, at their present
@@ -114,17 +116,15 @@ splits its fire: it fires only the weapons that give a 90% chance of a kill,
 and holds the rest (shown unringed in the targeting view) for another
 target.
 
-**Resign** in the toolbar concedes the game and the other side wins. While a
-player is plotting or firing, it's that player who resigns; at other times
-the popup asks which side (against a computer, it's always the human side). It always asks first, with **Cancel** selected.
-The victory popup then says who resigned.
-
 The scenario list shows the game's version (e.g. *V0.0.4*) at the bottom
 left, opposite Play.
 
 **Rules** in the toolbar opens the *Full Thrust Light* rules PDF from Ground
 Zero Games in a new tab. **About** shows the game's version (e.g. *V0.0.2*): ask
-a tester for it to know which build they are playing. During a game it also
+a tester for it to know which build they are playing. It says this is an
+unofficial fan-made game of Jon Tuffley's *Full Thrust Light*, with links to
+Ground Zero Games, the Star Ranger Full Thrust site and this game on GitHub,
+each opening in a new tab. During a game it also
 has **Copy game state**, which puts the game on the clipboard as JSON to paste
 into a bug report (the same dump as the Debug popup's).
 

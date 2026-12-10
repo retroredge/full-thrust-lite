@@ -103,19 +103,15 @@ export function announcementFor(previous: GameState | null, next: GameState): An
     }
     const winnerId = phase.winnerId;
     const player = findPlayer(next, winnerId);
-    const resigned = phase.resignedId === undefined ? undefined : findPlayer(next, phase.resignedId);
     const enemiesLeft = next.withdrawn.some((gone) => gone.ship.playerId !== winnerId);
     return {
       title: 'Victory',
       subtitle: `${player?.name ?? winnerId} wins`,
       turn: next.turn,
       colour: player?.colour ?? null,
-      detail:
-        resigned !== undefined
-          ? `${resigned.name} resigned.`
-          : enemiesLeft
-            ? 'Every enemy ship has been destroyed or has left the battle.'
-            : 'Every enemy ship has been destroyed.',
+      detail: enemiesLeft
+        ? 'Every enemy ship has been destroyed or has left the battle.'
+        : 'Every enemy ship has been destroyed.',
     };
   }
   // Movement finishing isn't a new phase: the players carry on to the fire phase.

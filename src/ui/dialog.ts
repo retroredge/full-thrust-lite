@@ -122,6 +122,8 @@ export interface ChoiceOptions {
   message: string;
   /** Further paragraphs under the message, e.g. ships leaving the battle. */
   notes?: string[];
+  /** Extra content under the message and notes, e.g. links. */
+  body?: Node | null;
   /** The buttons, left to right. The primary one has the focus, unless another is marked `focus`. */
   choices: { value: string; label: string; primary?: boolean; focus?: boolean }[];
   colour?: string | null;
@@ -142,6 +144,7 @@ export function choose(options: ChoiceOptions): Promise<string> {
       h('h2', { id: 'dialog-title', class: 'dialog-title' }, options.title),
       h('p', { class: 'dialog-message' }, options.message),
       ...(options.notes ?? []).map((note) => h('p', { class: 'dialog-message dialog-note' }, note)),
+      options.body ?? null,
       h(
         'div',
         { class: 'dialog-actions' },

@@ -389,6 +389,9 @@ export function gammaVolley(view: GameState, playerId: string): VolleyChoice | n
 export const admiralGamma: Admiral = {
   id: 'gamma',
   name: 'Admiral Gamma',
+  grade: 'HARD',
+  description:
+    'A cold-eyed tactician who works the odds on every shot. He picks his range, keeps out of your arcs and runs down anything that flees.',
   plotOrders(view, playerId) {
     const orders: Record<string, Order> = {};
     const assessment = assessBattle(view, playerId);

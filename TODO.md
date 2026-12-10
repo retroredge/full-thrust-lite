@@ -63,7 +63,7 @@ every move and shot, also on 2026-11-30 (see *Playing a computer admiral* in
 Found in a play-through of scenario 1 on 2026-11-17.
 
 1. **Game buttons look live behind the scenario list.** Lock in orders (and
-   now Resign) look active before a game has started.
+   look active before a game has started.
 2. **Phase popups cover the action.** The plotting, movement and fire
    popups sit in the middle of the map, over the ships and their labels.
 3. **Movement-phase wording.** The empty Movement orders panel says "Select

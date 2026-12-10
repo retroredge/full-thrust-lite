@@ -7,7 +7,7 @@ const IDLE: ToolbarContext = { animating: false, replayTurn: null, targeting: nu
 const at = (phase: Phase, turn = 3) => gameState({ phase, turn });
 
 describe('buildToolbar', () => {
-  it('greys out the main button and Resign while a computer admiral plots or fires', () => {
+  it('greys out the main button while a computer admiral plots or fires', () => {
     const computer = (phase: Phase) =>
       gameState({
         phase,
@@ -19,7 +19,6 @@ describe('buildToolbar', () => {
       });
     const plotting = buildToolbar(computer({ kind: 'plotting', playerId: 'p2' }), IDLE);
     expect(plotting.main).toMatchObject({ label: 'Admiral Alpha plotting…', disabled: true, colour: '#e8322b' });
-    expect(plotting.resignDisabled).toBe(true);
     const firing = buildToolbar(computer({ kind: 'firing', playerId: 'p2', activeShipId: null }), {
       ...IDLE,
       targeting: { shooterId: 'CL1', fired: true, busy: false },
@@ -36,7 +35,6 @@ describe('buildToolbar', () => {
       turn: 'Turn 3',
       activity: 'Order plotting · Player Two',
       main: { label: 'Lock in orders', title: "Lock in Player Two's orders for this turn", disabled: false, colour: '#e8322b' },
-      resignDisabled: false,
     });
   });
 
@@ -44,7 +42,6 @@ describe('buildToolbar', () => {
     const toolbar = buildToolbar(at({ kind: 'moving' }), { ...IDLE, animating: true });
     expect(toolbar.activity).toBe('Ship movement');
     expect(toolbar.main).toEqual({ label: 'Moving…', title: '', disabled: true, colour: null });
-    expect(toolbar.resignDisabled).toBe(true);
   });
 
   it('starts the fire phase once the ships have moved', () => {
@@ -53,11 +50,10 @@ describe('buildToolbar', () => {
     expect(toolbar.main).toMatchObject({ label: 'Fire phase', title: 'Start the weapons fire phase', disabled: false });
   });
 
-  it('says a replay is playing, and disables the buttons meanwhile', () => {
+  it('says a replay is playing, and disables the main button meanwhile', () => {
     const toolbar = buildToolbar(at({ kind: 'movementComplete' }), { ...IDLE, animating: true, replayTurn: 3 });
     expect(toolbar.activity).toBe('Replaying turn 3 movement');
     expect(toolbar.main.disabled).toBe(true);
-    expect(toolbar.resignDisabled).toBe(true);
   });
 
   it('passes the firing player’s go when no ship is part-way through firing', () => {
@@ -88,7 +84,6 @@ describe('buildToolbar', () => {
         disabled: false,
         colour: '#4cc27a',
       });
-      expect(toolbar.resignDisabled).toBe(true);
     });
 
     it('continues after a volley, so the turn can always go on', () => {
@@ -100,7 +95,6 @@ describe('buildToolbar', () => {
     it('is disabled while the dice roll', () => {
       const toolbar = buildToolbar(firing, targeting(true, true));
       expect(toolbar.main).toMatchObject({ label: 'Continue', disabled: true });
-      expect(toolbar.resignDisabled).toBe(true);
     });
   });
 
@@ -119,7 +113,6 @@ describe('buildToolbar', () => {
     const toolbar = buildToolbar(at({ kind: 'gameOver', winnerId: 'p1' }), IDLE);
     expect(toolbar.activity).toBe('Game over');
     expect(toolbar.main).toMatchObject({ label: 'Game over', disabled: true });
-    expect(toolbar.resignDisabled).toBe(true);
   });
 
   it('falls back to the player id for an unknown player', () => {

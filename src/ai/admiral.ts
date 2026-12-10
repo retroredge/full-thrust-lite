@@ -17,11 +17,18 @@ export interface VolleyChoice {
  * are only ever given `viewFor(state, playerId)` (see `game/visibility.ts`),
  * so they can't see the other side's secret orders.
  */
+/** How hard an admiral is to beat. */
+export type Grade = 'EASY' | 'MEDIUM' | 'HARD';
+
 export interface Admiral {
   /** Stored in `Player.admiral`, e.g. "alpha". */
   id: string;
   /** Shown to the players, e.g. "Admiral Alpha". */
   name: string;
+  /** How hard he is to beat, shown in the player setup. */
+  grade: Grade;
+  /** A line or two in character, shown in the player setup. */
+  description: string;
   /** Orders for every one of the player's ships this turn, by ship id. Ships left out hold course and speed. */
   plotOrders(view: GameState, playerId: string): Record<string, Order>;
   /**

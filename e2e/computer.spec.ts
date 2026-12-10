@@ -36,7 +36,6 @@ test('a human against Admiral Alpha: he plots unseen, fires by himself, and the 
 
 test('Admiral Alpha against himself plays a turn while the watcher presses the popups', async ({ page }) => {
   await startScenario(page, 'Introductory Scenario', 1, { green: 'alpha', red: 'alpha' });
-  await expect(page.locator('#resign')).toBeHidden();
   for (let step = 0; step < 120 && (await seen(page)).turn === 1; step++) {
     if (!(await dismissPopup(page)) && (await mainButton(page).isEnabled())) {
       // Only Fire phase and End turn are left to the watcher.
