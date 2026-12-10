@@ -18,7 +18,7 @@ function aboutBody(): HTMLElement {
     { class: 'about-body' },
     h(
       'p',
-      { class: 'dialog-message' },
+      { class: 'about-text' },
       'This is an unofficial, fan-made adaptation of ',
       h('em', {}, 'Full Thrust Light'),
       ', the tabletop spaceship miniatures wargame created by Jon Tuffley and published by Ground Zero Games. It is not affiliated with or endorsed by Ground Zero Games.',

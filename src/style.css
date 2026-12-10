@@ -516,6 +516,13 @@ tr:focus-visible {
   line-height: 1.5;
 }
 
+/* The About popup's text, styled like a dialog message but apart from the version line. */
+.game-dialog .about-text {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 /* The About popup's links. */
 .game-dialog .about-links {
   margin: 10px 0 0;
