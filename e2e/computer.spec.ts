@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { dismissPopup, mainButton, seen, startScenario } from './helpers';
 
-test('the player setup starts as a human (green) against Admiral Alpha (red)', async ({ page }) => {
+test('the player setup starts as a human (green) against Admiral Beta (red)', async ({ page }) => {
   await page.goto('/?seed=1');
   await page.locator('.intro-play').click();
   await expect(page.locator('#side-p1')).toHaveValue('human');
-  await expect(page.locator('#side-p2')).toHaveValue('alpha');
+  await expect(page.locator('#side-p2')).toHaveValue('beta');
   // Back returns to the scenario list.
   await page.locator('.players-dialog button[value="back"]').click();
   await expect(page.locator('.intro-play')).toBeVisible();

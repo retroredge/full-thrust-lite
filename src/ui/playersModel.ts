@@ -1,4 +1,5 @@
 import { ADMIRALS, admiralById, type Grade } from '../ai/admiral';
+import { admiralBeta } from '../ai/admiralBeta';
 import type { ScenarioPlayer } from '../data/loader';
 import type { SideSetup } from '../game/state';
 import { capitalise } from '../text';
@@ -26,9 +27,9 @@ export function sideBlurb(value: string): { grade: Grade | null; description: st
   return { grade: admiral.grade, description: admiral.description };
 }
 
-/** What the player setup starts with: a human for the first side (green), and Admiral Alpha for the rest. */
+/** What the player setup starts with: a human for the first side (green), and Admiral Beta for the rest. */
 export function defaultChoices(players: readonly ScenarioPlayer[]): SideChoices {
-  return Object.fromEntries(players.map((player, index) => [player.id, index === 0 ? null : ADMIRALS[0]!.id]));
+  return Object.fromEntries(players.map((player, index) => [player.id, index === 0 ? null : admiralBeta.id]));
 }
 
 /** A side's label in the player setup, e.g. "Green – Player One". */

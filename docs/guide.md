@@ -15,7 +15,7 @@ the game, after asking, and returns to the list.
 
 **Who is playing?** After Play, a popup sets who plays each side: a
 **Human** or a computer admiral. It starts with a human for green and
-**Admiral Alpha** for red; any pairing works, including human against human
+**Admiral Beta** for red; any pairing works, including human against human
 (hot seat) and Alpha against Alpha. Each admiral has a grade, shown in the
 dropdown and in a coloured tag under it with a line in character: Alpha is
 **EASY**, Beta **MEDIUM** and Gamma **HARD**, as the computer v computer

@@ -35,8 +35,8 @@ describe('the player setup', () => {
     }
   });
 
-  it('starts with a human for green and Admiral Alpha for red', () => {
-    expect(defaultChoices(PLAYERS)).toEqual({ p1: null, p2: 'alpha' });
+  it('starts with a human for green and Admiral Beta for red', () => {
+    expect(defaultChoices(PLAYERS)).toEqual({ p1: null, p2: 'beta' });
   });
 
   it('labels each side with its fleet and name', () => {
