@@ -1,8 +1,8 @@
 {
   "id": "shoulder-of-orion",
-  "number": 8,
+  "number": 9,
   "name": "Attack Ships on Fire off the Shoulder of Orion",
-  "description": "Two battle groups are already trading fire. Out of range to the north and to the south two other groups are closing in to join the battle.",
+  "description": "Two battle groups are already trading fire. Whilst two more groups are closing in to join the battle.",
   "players": [
     {
       "id": "p1",

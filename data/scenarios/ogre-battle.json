@@ -1,8 +1,8 @@
 {
   "id": "ogre-battle",
-  "number": 6,
+  "number": 7,
   "name": "Ogre Battle",
-  "description": "Two battle groups of heavyweights meet just beyond weapon range: three battlecruisers in an arrowhead formation with two heavy cruisers behind, against four battlecruisers in a diamond setup dead ahead, heading north-north-east across their bows.",
+  "description": "Two battle groups of heavyweights meet just beyond weapon range.",
   "players": [
     {
       "id": "p1",
