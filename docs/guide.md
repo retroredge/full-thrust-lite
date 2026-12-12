@@ -485,6 +485,13 @@ its version on the address, e.g. `frigate.json?v=V0.0.4` (`versioned` in
 `src/data/loader.ts`): a new version never gets an old version's data. This
 is another reason to raise the version before every publish.
 
+Visits to the published game are counted by
+[GoatCounter](https://www.goatcounter.com), which uses no cookies and
+records nothing personal; the dashboard is at
+<https://full-thrust-lite.goatcounter.com>. `src/analytics.ts` adds its script only
+to a production build served from `retroredge.github.io`, so development,
+`npm run preview` and the end-to-end tests are never counted.
+
 `dist/` includes an empty `.nojekyll` file so GitHub Pages serves the files
 as they are rather than running them through Jekyll.
 

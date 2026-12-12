@@ -1,4 +1,5 @@
 import './style.css';
+import { startAnalytics } from './analytics';
 import { admiralById, type Admiral } from './ai/admiral';
 import { loadCatalogue, type Catalogue } from './data/loader';
 import { announcementFor, battleAreaReport } from './game/announcements';
@@ -1237,6 +1238,7 @@ function showError(error: unknown): void {
 }
 
 async function start(): Promise<void> {
+  startAnalytics();
   window.addEventListener('error', (event) => showError(event.error ?? event.message));
   window.addEventListener('unhandledrejection', (event) => showError(event.reason));
   enableSoundOnFirstGesture();
