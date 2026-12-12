@@ -531,26 +531,27 @@ describe('shipped scenarios', () => {
     expect(designIds.map((id) => designs.get(designKey('red', id))!.code)).toEqual(['FF', 'DD', 'CL', 'CH', 'BC']);
   });
 
-  it('lists the nine scenarios, numbered, with their titles and forces', () => {
+  it('lists the ten scenarios, numbered, with their titles and forces', () => {
     expect(catalogue.entries.map(({ number, title, summary }) => ({ number, title, summary }))).toEqual([
       { number: 1, title: 'Introductory Scenario', summary: 'DD, 2 FF vs 2 CL' },
       { number: 2, title: 'They Have a Battle Cruiser', summary: 'CH, CL, 2 DD vs BC, 2 DD' },
-      { number: 3, title: 'Big Fleet Battle', summary: 'BC, CH, 2 CL, 2 DD, 2 FF vs BC, CH, 2 CL, 2 DD, 2 FF' },
-      { number: 4, title: 'Ambush!', summary: '2 CL, DD vs 6 FF' },
-      { number: 5, title: 'Mop Up', summary: 'BC vs 4 FF' },
-      { number: 6, title: 'Ogre Battle', summary: '3 BC, 2 CH vs 4 BC' },
-      { number: 7, title: 'Help Is on the Way', summary: 'BC, CL, DD, FF vs CH, CL, DD, FF' },
+      { number: 3, title: 'Full Tilt', summary: 'CH vs CH' },
+      { number: 4, title: 'Big Fleet Battle', summary: 'BC, CH, 2 CL, 2 DD, 2 FF vs BC, CH, 2 CL, 2 DD, 2 FF' },
+      { number: 5, title: 'Ambush!', summary: '2 CL, DD vs 6 FF' },
+      { number: 6, title: 'Mop Up', summary: 'BC vs 4 FF' },
+      { number: 7, title: 'Ogre Battle', summary: '3 BC, 2 CH vs 4 BC' },
+      { number: 8, title: 'Help Is on the Way', summary: 'BC, CL, DD, FF vs CH, CL, DD, FF' },
       {
-        number: 8,
+        number: 9,
         title: 'Attack Ships on Fire off the Shoulder of Orion',
         summary: '2 BC, CH, 3 CL, 2 DD, 2 FF vs 2 BC, CH, 3 CL, 4 FF',
       },
-      { number: 9, title: "It's a Trap!", summary: 'CH, 2 CL, 2 DD vs CH, 8 FF' },
+      { number: 10, title: "It's a Trap!", summary: 'CH, 2 CL, 2 DD vs CH, 8 FF' },
     ]);
   });
 
-  it('starts scenario 3 with every card from each record sheet, the red fleet a mirror image wheeled to course 11', () => {
-    const scenario = catalogue.entries[2]!.scenario;
+  it('starts scenario 4 with every card from each record sheet, the red fleet a mirror image wheeled to course 11', () => {
+    const scenario = catalogue.entries[3]!.scenario;
     const ships = createShips(scenario, designs);
     const [green, red] = scenario.players;
     const fleet = (player: typeof green) => ships.filter((ship) => ship.playerId === player!.id);

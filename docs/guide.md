@@ -1,4 +1,4 @@
-# Full Thrust Light: guide
+# Full Thrust Lite: guide
 
 How to play, and notes on the code. See the [README](../README.md) for how to
 build and run the game.

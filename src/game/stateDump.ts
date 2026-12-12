@@ -2,7 +2,7 @@ import { VERSION } from '../version';
 import type { GameState } from './state';
 
 /** Identifies a game state dump, so a file can be recognised later. */
-export const DUMP_FORMAT = 'full-thrust-light/game-state';
+export const DUMP_FORMAT = 'full-thrust-lite/game-state';
 export const DUMP_VERSION = 1;
 
 /** What the interface was doing when the state was dumped, beyond the game state itself. */

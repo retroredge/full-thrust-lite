@@ -1,0 +1,24 @@
+{
+  "id": "full-tilt",
+  "number": 3,
+  "name": "Full Tilt",
+  "description": "Two heavy cruisers charge head-on at high speed. Who will flinch first?",
+  "players": [
+    {
+      "id": "p1",
+      "name": "Player One",
+      "colour": "#4cc27a",
+      "fleet": "green",
+      "points": { "npv": 176, "cpv": 151 },
+      "ships": [{ "id": "CH1", "design": "heavy-cruiser", "name": "Resolute", "x": -20, "y": 0, "course": 3, "velocity": 18 }]
+    },
+    {
+      "id": "p2",
+      "name": "Player Two",
+      "colour": "#e8322b",
+      "fleet": "red",
+      "points": { "npv": 187, "cpv": 163 },
+      "ships": [{ "id": "CH2", "design": "heavy-cruiser", "name": "Peregrine", "x": 20, "y": 0, "course": 9, "velocity": 18 }]
+    }
+  ]
+}

@@ -64,7 +64,7 @@ export function showIntro(
   const form = h(
     'form',
     { class: 'intro-card', 'aria-labelledby': 'intro-heading' },
-    h('h1', { id: 'intro-heading', class: 'intro-heading' }, 'Full Thrust Light'),
+    h('h1', { id: 'intro-heading', class: 'intro-heading' }, 'Full Thrust Lite'),
     h('p', { class: 'intro-tagline' }, "Turn-based starship combat based on Ground Zero Games' Full Thrust Light tabletop game"),
     h('h2', { id: 'intro-choose' }, 'Choose a scenario'),
     list,

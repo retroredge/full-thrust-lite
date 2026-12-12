@@ -1,4 +1,4 @@
-# Full Thrust Light
+# Full Thrust Lite
 
 A browser game of turn-based tactical starship combat, based on the free
 *Full Thrust Light* miniatures rules by Ground Zero Games. The **Rules**

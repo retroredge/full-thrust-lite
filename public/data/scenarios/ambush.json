@@ -1,8 +1,8 @@
 {
   "id": "ambush",
-  "number": 4,
+  "number": 5,
   "name": "Ambush!",
-  "description": "Two light cruisers, led by a destroyer, steam east in single column. Two groups of three frigates spring an ambush from either side of the column's rear and coming in hot.",
+  "description": "Two light cruisers, led by a destroyer, steam east in a single column and are ambushed by two groups of frigates coming in hot from the column's rear.",
   "players": [
     {
       "id": "p1",

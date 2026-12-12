@@ -106,6 +106,7 @@ the battlecruiser, which has a second torpedo and a much bigger drive.
 |---|---|---|---|---|
 | Introductory | 2 FF, DD | 2 CL | 228 v 210 | 175 v 168 |
 | They Have a Battle Cruiser | 2 DD, CL, CH | 2 DD, BC | 417 v 436 | 337 v 387 |
+| Full Tilt | CH | CH | 176 v 187 | 151 v 163 |
 | Big Fleet Battle | 2 FF, 2 DD, 2 CL, CH, BC | the same | 921 v 959 | 765 v 814 |
 | Ambush! | 2 CL, DD | 6 FF | 272 v 378 | 213 v 288 |
 | Mop Up | BC | 4 FF | 245 v 252 | 226 v 192 |
